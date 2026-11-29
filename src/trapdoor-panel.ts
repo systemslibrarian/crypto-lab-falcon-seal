@@ -243,8 +243,7 @@ function comparisonHtml(): string {
       <strong>${trapdoorAdvantage.toFixed(0)}×</strong> shorter in squared norm than the best attempt from the
       incomplete basis, which in turn came out ${direction} the best attempt from someone holding no key at all —
       and both of those were rejected. Withholding the completion rows leaves a rank-deficient basis, so round-off
-      cannot cancel the target in all ${2 * TOY_N} directions, and its results are no better than the public-only
-      attempt. That measured gap illustrates what the completed basis changes in this toy round-off experiment; it is
+      cannot cancel the target in all ${2 * TOY_N} directions. That measured gap illustrates what the completed basis changes in this toy round-off experiment; it is
       not the full security argument for Falcon. The illustrative flow in Panel 3 cannot show even this dependency,
       because that flow never reads the private key at all.</p>
       <p class="small-note" id="td-reading-caveat">What this does <em>not</em> show: that a party holding (f, g) is

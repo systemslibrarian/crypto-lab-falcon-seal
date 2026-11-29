@@ -180,7 +180,7 @@ function latticeSvg(): string {
 
   const caption = state.latticeTarget
     ? `Both bases generate the <em>same</em> lattice — only their shape differs.${verdict} The exact closest point is enumerable only in this two-dimensional picture. Real Falcon works in dimension ${currentSet().params.n * 2} and uses its trapdoor for randomized short-vector sampling; this toy result is not a proof of exact high-dimensional nearest-point solving.`
-    : `Click or drag anywhere on the grid to place a target ✕ (arrow keys work too), then switch bases. The ${isPrivate ? 'short, near-orthogonal <strong>private</strong> basis' : 'long, skewed <strong>public</strong> basis'} is drawn from the origin. Signing = finding the lattice point nearest a hash target; the short basis is what makes that easy.`;
+    : `Click or drag anywhere on the grid to place a target ✕ (arrow keys work too), then switch bases. The ${isPrivate ? 'short, near-orthogonal <strong>private</strong> basis' : 'long, skewed <strong>public</strong> basis'} is drawn from the origin. Signing = using the short basis to reach a lattice point close enough to a hash target — real Falcon samples one at random rather than taking the exact nearest point; the short basis is what makes that easy.`;
 
   return `
     <svg
