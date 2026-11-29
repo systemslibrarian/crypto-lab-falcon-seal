@@ -42,9 +42,9 @@ export const comparisonRowsLevel1: SignatureRow[] = [
     keygenTimeMs: 8.64,
     signTimeMs: 0.17,
     verifyTimeMs: 0.036,
-    securityAssumption: 'NTRU lattice (SIS/R-SIS style hardness in NTRU setting)',
+    securityAssumption: 'Legacy Falcon: NTRU/R-SIS-family hardness; the 2026 proof is for modified Falcon+',
     implementationComplexity: 'High (FFT + Gaussian sampler)',
-    status: 'Recommended for size-constrained deployments'
+    status: 'Candidate when size dominates; requires a mature side-channel-hardened implementation'
   },
   {
     parameterSet: 'ML-DSA-44',
@@ -84,7 +84,7 @@ export const comparisonRowsLevel5: SignatureRow[] = [
     keygenTimeMs: 27.45,
     signTimeMs: 0.34,
     verifyTimeMs: 0.073,
-    securityAssumption: 'NTRU lattice',
+    securityAssumption: 'Legacy Falcon: NTRU/R-SIS-family hardness; the 2026 proof is for modified Falcon+',
     implementationComplexity: 'High (sampler subtlety)',
     status: 'Compact at NIST Level 5'
   },
@@ -124,8 +124,9 @@ export const FALCON_SIG_FOOTNOTE =
 
 export const references = [
   'Falcon specification v1.2 (01/10/2020): Fouque, Hoffstein, Kirchner, Lyubashevsky, Pornin, Prest, Ricosset, Seiler, Whyte &amp; Zhang — the ten authors on its title page.',
-  'Ducas & Prest (2016): Fast Fourier Orthogonalization (ISSAC 2016) — the algorithm behind Falcon Fast Fourier Sampling.',
-  'NIST PQC signature context: FIPS 204 (ML-DSA) and FIPS 205 (SLH-DSA) are published; FIPS 206 (FN-DSA), the Falcon standard, is in development and had no published draft when this was last checked on 15 November 2026 — NIST\'s FIPS list carried only 203, 204 and 205, and its <a href="https://csrc.nist.gov/projects/post-quantum-cryptography" target="_blank" rel="noreferrer">PQC project page</a> (updated 27 October 2026) says only that Falcon\'s standardization process is underway.',
+  'Ducas &amp; Prest (2016): <a href="https://www.di.ens.fr/~prest/Publications/FFO.pdf" target="_blank" rel="noreferrer">Fast Fourier Orthogonalization</a> (ISSAC 2016) — the structured algorithms behind Falcon Fast Fourier Sampling. Its complexity analysis assumes unit-cost real arithmetic and explicitly does not study floating-point approximation or numerical stability; it does not establish a precision budget, constant-time behavior, or side-channel resistance.',
+  'Fouque, Gajland, de Groote, Janneck &amp; Kiltz (2026): <a href="https://eprint.iacr.org/2024/1769" target="_blank" rel="noreferrer">A Closer Look at Falcon</a> — the original GPV proof does not carry over to legacy Falcon as claimed. The random-oracle proof is for modified Falcon+: UF-CMA is tied to multi-target R-ISIS and SUF-CMA also to R-SPISIS, conditionally assuming these tailored problems are as hard as SIS. The paper reports 113 bits for Falcon+-512 at 2^64 signing queries, 119 bits at 2^58, and 256 bits for Falcon+-1024.',
+  'NIST PQC signature context: FIPS 204 (ML-DSA) and FIPS 205 (SLH-DSA) are published. NIST reports that a FIPS 206 (FN-DSA) draft has been under development internally; as checked 29 November 2026, no public draft appears in NIST\'s <a href="https://csrc.nist.gov/publications/fips" target="_blank" rel="noreferrer">FIPS listing</a>, and its <a href="https://csrc.nist.gov/projects/post-quantum-cryptography/post-quantum-cryptography-standardization" target="_blank" rel="noreferrer">PQC project page</a> still labels FIPS 206 “in development.”',
   'Halmans, Kumar &amp; Güneysu, <a href="https://eprint.iacr.org/2026/2431" target="_blank" rel="noreferrer">Flying, Not Floating</a> (ePrint 2026/2431, 12 October 2026): fixed-point Falcon-512/1024 on Cortex-M4; preprint, not a final standard or side-channel certification.',
   'Falcon timings are the specification\'s own reference-implementation figures (Falcon v1.2 §4.5, Intel Core i5-8259U at 2.3 GHz with TurboBoost disabled), converted from signatures and verifications per second. The ML-DSA and SLH-DSA timings are indicative only and are not quoted from any table cited here. All timings are hardware-dependent.'
 ];

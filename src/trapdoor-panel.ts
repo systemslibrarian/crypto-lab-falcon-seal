@@ -81,9 +81,11 @@ export function trapdoorPanelHtml(): string {
           <strong>Scale, plainly:</strong> n = ${TOY_N} and q = ${TOY_Q}, so the lattice is ${2 * TOY_N}-dimensional.
           Falcon-512's is 1,024-dimensional. This one offers <strong>no security at all</strong> — LLL would recover
           the trapdoor from h in milliseconds. It is a mechanism exhibit, not a cipher.
-          It also uses Babai <strong>round-off</strong>, not Falcon's fast-Fourier Gaussian sampler. Round-off is the
-          NTRUSign approach and it <em>leaks</em>: each signature is a point in the fundamental parallelepiped of the
-          secret basis, so a few thousand of them recover the private key (Nguyen–Regev, Eurocrypt 2006). Replacing it
+          It also uses Babai <strong>round-off</strong>, not Falcon's randomized fast-Fourier Gaussian sampler. Round-off
+          is the NTRUSign approach and it <em>leaks</em>: each signature is a point in the fundamental parallelepiped of
+          the secret basis. In Nguyen–Regev's unperturbed NTRUSign-251 experiment, the minimum observed successful run
+          used <strong>90,000 signatures</strong>; 80,000 signatures plus 5,000 descent iterations failed. That is a
+          source-specific historical NTRUSign result, not a trace count for Falcon or this toy panel. Replacing round-off
           with discrete Gaussian sampling is exactly why Falcon exists, and that replacement is the one piece of Falcon
           this panel does not implement.
         </p>

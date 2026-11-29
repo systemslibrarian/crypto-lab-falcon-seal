@@ -212,8 +212,16 @@ describe('UI smoke test (jsdom)', () => {
     expect(specRef).not.toContain('Tibouchi');
     expect(specRef).not.toContain('Wallet');
 
-    /* The FIPS 206 status claim carries the date it was checked. */
-    expect(html).toContain('As of 15 November 2026 FIPS 206 has no published draft');
-    expect(html).not.toContain('FIPS 206 has not been drafted yet');
+    /* Internal drafting and public publication are distinct status claims. */
+    expect(html).toContain('NIST\'s 2025–2026 reports and presentations describe a draft under development internally');
+    expect(html).toContain('As checked <strong>29 November 2026</strong>');
+    expect(html).toContain('no published FIPS 206 draft');
+    expect(html).not.toContain('has not been drafted');
+
+    /* Research claims keep the proof and implementation boundaries in view. */
+    expect(html).toContain('Falcon proof boundary — checked 29 November 2026');
+    expect(html).toContain('modified <strong>Falcon+</strong>');
+    expect(html).toContain('unit-cost real arithmetic');
+    expect(html).toContain('90,000 signatures');
   }, 60000);
 });
