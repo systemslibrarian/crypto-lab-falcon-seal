@@ -174,12 +174,12 @@ function latticeSvg(): string {
       <path d="M ${tx - 6} ${ty - 6} L ${tx + 6} ${ty + 6} M ${tx - 6} ${ty + 6} L ${tx + 6} ${ty - 6}" class="target-x" />
     `;
     verdict = found
-      ? ` <strong>✅ Babai rounding with the ${isPrivate ? 'private short' : 'public long'} basis found the closest lattice point</strong> (error ${errDist.toFixed(1)}).`
+      ? ` <strong>✅ In this two-dimensional illustration, Babai rounding with the ${isPrivate ? 'private short' : 'public long'} basis matched the enumerated closest lattice point</strong> (error ${errDist.toFixed(1)}).`
       : ` <strong>❌ Babai rounding with the ${isPrivate ? 'private short' : 'public long'} basis missed</strong> — it landed ${errDist.toFixed(1)} away, but the true closest point (dashed ring) is only ${bestDist.toFixed(1)} away.`;
   }
 
   const caption = state.latticeTarget
-    ? `Both bases generate the <em>same</em> lattice — only their shape differs.${verdict} In Falcon this happens in dimension ${currentSet().params.n * 2}, where no one can brute-force the answer.`
+    ? `Both bases generate the <em>same</em> lattice — only their shape differs.${verdict} The exact closest point is enumerable only in this two-dimensional picture. Real Falcon works in dimension ${currentSet().params.n * 2} and uses its trapdoor for randomized short-vector sampling; this toy result is not a proof of exact high-dimensional nearest-point solving.`
     : `Click or drag anywhere on the grid to place a target ✕ (arrow keys work too), then switch bases. The ${isPrivate ? 'short, near-orthogonal <strong>private</strong> basis' : 'long, skewed <strong>public</strong> basis'} is drawn from the origin. Signing = finding the lattice point nearest a hash target; the short basis is what makes that easy.`;
 
   return `
@@ -590,14 +590,14 @@ export function renderApp(root: HTMLElement): void {
           <strong>Lattice basis and short vectors:</strong> an NTRU lattice encodes a secret short polynomial pair (f, g) such that <code>h = g · f⁻¹ mod (q, x<sup>n</sup>+1)</code>. The public key h looks random, but the short basis is a trapdoor that enables efficient signing.
         </p>
         <p>
-          <strong>Why NTRU lattices produce compact signatures:</strong> ML-DSA (Dilithium) works over <em>module</em> lattices and uses rejection sampling that inflates signatures. Falcon instead uses <em>NTRU</em> lattices with a randomized trapdoor sampler (Fast Fourier Sampling, Ducas &amp; Prest 2016) to draw short signature vectors around the hashed target — no inflation step. Result: Falcon-512 ≈ 666 B vs ML-DSA-44 ≈ 2 420 B at their stated categories; the comparison table below shows the exact category mismatch.
+          <strong>Why the published encodings differ in size:</strong> ML-DSA (Dilithium) works over <em>module</em> lattices and encodes its challenge, response vector and hint; Falcon uses an <em>NTRU</em> trapdoor sampler (Fast Fourier Sampling, Ducas &amp; Prest 2016) and a different compressed signature representation. Their algebra, parameter targets and encodings all differ, so rejection sampling alone does not explain the byte gap. Result: Falcon-512 ≈ 666 B vs ML-DSA-44 ≈ 2 420 B at their stated categories; the comparison table below shows the exact category mismatch.
         </p>
         <p>
           Standard parameter sets: <strong>Falcon-512</strong> (NIST Level 1, n=512, sig ≈ 666 B) and <strong>Falcon-1024</strong> (NIST Level 5, n=1024, sig ≈ 1280 B). The modulus q = 12289 in both cases.
         </p>
         <h3>Try the trapdoor yourself</h3>
         <p>
-          Signing is a <em>closest-vector</em> task: hash the message to a target point, then find the lattice point nearest it. Place a target below and decode it with each basis. The private basis (short, near-orthogonal) rounds to the right answer; the public basis (long, skewed — <em>the same lattice</em>) misses for about half of all targets. That asymmetry is the entire trapdoor.
+          This picture models signing as a <em>closest-vector</em> task: hash the message to a target point, then use a basis to find a nearby lattice point. Place a target below and decode it with each basis. In this two-dimensional illustration the exact closest point can be enumerated, so the private and public Babai results can be compared directly. Real Falcon instead uses randomized Gaussian sampling with the completed trapdoor basis; this picture illustrates basis quality, not an exact high-dimensional Falcon solver or its full security argument.
         </p>
         <div id="lattice-controls">
           ${latticeControls()}
@@ -611,7 +611,7 @@ export function renderApp(root: HTMLElement): void {
       <section class="panel" id="panel-2" aria-labelledby="p2-title">
         <h2 id="p2-title">Panel 2 — Falcon Key Generation</h2>
         <p class="warning" role="note" aria-label="Disclosure note">
-          <strong>Illustrative — not production Falcon.</strong> This demo computes a <em>real</em> NTRU public key <code>h = g · f⁻¹ mod (q, x<sup>n</sup>+1)</code> via negacyclic NTT. The signing flow here, however, does not merely swap in an educational sampler — it does not use the trapdoor at all. This keygen stops at (f, g, h) and never solves the NTRU equation f·G − g·F = q, so the completing pair (F, G) does not exist at these parameters, and Panel 3's signer never reads (f, g). See the warnings there — and see <a href="#panel-7">Panel 7</a>, which does solve that equation and does sign with the trapdoor, at n = 8 instead of 512.
+          <strong>Illustrative — not production Falcon.</strong> This demo computes a <em>real</em> NTRU public key <code>h = g · f⁻¹ mod (q, x<sup>n</sup>+1)</code> via negacyclic NTT. The signing flow here, however, does not merely swap in an educational sampler — it does not use the trapdoor at all. This keygen stops at (f, g, h) and never computes or retains the completing pair (F, G) by solving f·G − g·F = q at these parameters, and Panel 3's signer never reads (f, g). That is an implementation omission, not a claim that a valid completion cannot exist. See the warnings there — and see <a href="#panel-7">Panel 7</a>, which does solve that equation and does sign with the trapdoor, at n = 8 instead of 512.
         </p>
         <p><strong>Private key:</strong> short polynomial pair (f, g) with coefficients in {−1, 0, +1}, forming a short basis of the NTRU lattice. Real Falcon extends this to the full basis (f, g, F, G) with an NTRU solve; this build does not, and its (f, g) are ternary rather than sampled at Falcon's σ<sub>f,g</sub>.</p>
         <p><strong>Public key:</strong> h = g · f⁻¹ mod q in the ring R<sub>q</sub> = Z<sub>q</sub>[x]/(x<sup>n</sup>+1). Computed here via NTT-based polynomial inversion (q = 12289 is NTT-friendly: q−1 = 12288 is divisible by 2n for both n=512 and n=1024). This part is real.</p>
@@ -661,7 +661,7 @@ export function renderApp(root: HTMLElement): void {
           <strong>In real Falcon:</strong> the signer hashes the message with a fresh nonce into a challenge polynomial c whose every coefficient is uniform mod q — HashToPoint, spec v1.2 §3.7 Algorithm 3; it is <em>not</em> sparse, and the weight-40 ±1 c this demo draws is a demo choice — and then uses the trapdoor basis (f, g, F, G) to sample a <em>short</em> pair (s₁, s₂) that satisfies the fixed equation s₁ + s₂·h = c. The challenge dictates what s must satisfy; finding a short solution to it without the trapdoor is the hard lattice problem.
         </p>
         <p class="warning" role="note" aria-label="Signing fidelity warning">
-          <strong>In this demo, signing does not do that.</strong> <code>signFalconIllustrative</code> samples s from a centred Gaussian and loops only until ‖s‖² falls under the bound — c is not an input to the sampler, and the private key (f, g) is never read. The message is bound afterwards, by publishing the digest of u = h·s − c. So the two verifier checks below are real and both genuinely fail on tampering, but they do <em>not</em> establish that a private key was involved. The <strong>Forge like a pro</strong> button in the Forgery playground proves it. This is not fixable by editing the sampler: this build's keygen produces only (f, g, h) and never solves the NTRU equation f·G − g·F = q, so there is no full basis (F, G) to sample against and no fast-Fourier sampler over it.
+          <strong>In this demo, signing does not do that.</strong> <code>signFalconIllustrative</code> samples s from a centred Gaussian and loops only until ‖s‖² falls under the bound — c is not an input to the sampler, and the private key (f, g) is never read. The message is bound afterwards, by publishing the digest of u = h·s − c. So the two verifier checks below are real and both genuinely fail on tampering, but they do <em>not</em> establish that a private key was involved. The <strong>Forge like a pro</strong> button in the Forgery playground proves it. This is not fixable by editing the sampler alone: this build's keygen produces only (f, g, h), never computes the completion (F, G), and has no fast-Fourier sampler over a completed basis.
         </p>
         <p>
           <strong>What the verifier actually does here:</strong> (1) re-derive c from message + nonce + h, (2) recompute u = h·s − c and check its digest matches the one in the signature, and (3) <em>check ‖s‖² is below the rejection bound</em>. Both checks must pass, and both catch tampering — but step 3 is checked against a freely-chosen s rather than against a solution to a pinned equation, which is exactly the gap the forge button walks through.
@@ -1491,7 +1491,7 @@ function bindEvents(root: HTMLElement): void {
       {
         target: '#panel-1',
         title: 'The trapdoor is a short basis',
-        body: 'A lattice is every whole-number combination of two basis vectors. Signing means finding the lattice point closest to a hash target — easy with a short, near-orthogonal basis. We just placed a target for you: the private-basis rounding lands on the closest point.',
+        body: 'A lattice is every whole-number combination of two basis vectors. This two-dimensional illustration compares Babai rounding with two bases against an exactly enumerated closest point. We just placed a target for you: the private-basis result matches that point here. Real Falcon uses randomized trapdoor sampling in much higher dimension; this picture is not an exact Falcon solver.',
         action: () => {
           setLatticeMode('private');
           root.querySelector<HTMLButtonElement>('#lattice-random-btn')?.click();
@@ -1500,7 +1500,7 @@ function bindEvents(root: HTMLElement): void {
       {
         target: '#panel-1',
         title: 'Same lattice, useless basis',
-        body: 'Now decode the same target with the public basis — long, skewed vectors that generate the exact same lattice. Babai rounding usually misses. In dimension 1024 this gap becomes cryptographic hardness.',
+        body: 'Now decode the same target with the public basis — long, skewed vectors that generate the exact same lattice. Babai rounding often misses in this picture. Real Falcon’s security claim is not established by extending this two-dimensional observation; its high-dimensional trapdoor sampler and stated lattice assumptions are separate.',
         action: () => setLatticeMode('public')
       },
       {

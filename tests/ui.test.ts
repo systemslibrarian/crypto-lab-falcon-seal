@@ -224,4 +224,20 @@ describe('UI smoke test (jsdom)', () => {
     expect(html).toContain('unit-cost real arithmetic');
     expect(html).toContain('90,000 signatures');
   }, 60000);
+
+  it('keeps the lattice, completion and signature-size teaching claims inside their evidence', async () => {
+    const { renderApp } = await import('../src/ui');
+    document.body.innerHTML = '<main id="app"></main>';
+    renderApp(document.getElementById('app') as HTMLElement);
+    const html = document.body.innerHTML;
+
+    expect(html).toContain('not a proof of exact high-dimensional nearest-point solving');
+    expect(html).toContain('never computes or retains the completing pair');
+    expect(html).toContain('an implementation omission, not a claim that a valid completion cannot exist');
+    expect(html).toContain('rejection sampling alone does not explain the byte gap');
+    expect(html).not.toContain('found the closest lattice point');
+    expect(html).not.toContain('the completing pair (F, G) does not exist');
+    expect(html).not.toContain('rejection sampling that inflates signatures');
+    expect(html).not.toContain('That gap is the entire security argument');
+  }, 60000);
 });

@@ -97,6 +97,7 @@ test('the comparison table is written from three measured runs, not from labels'
   await expect(page.locator('#td-reading-caveat')).toContainText(
     'an (f, g) holder can run that same solve',
   );
+  await expect(reading).toContainText('not the full security argument for Falcon');
 
   // The three squared norms must actually be ordered full < half ≈ none, read
   // out of the rendered cells rather than trusted from the prose beside them.

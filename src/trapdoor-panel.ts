@@ -244,8 +244,9 @@ function comparisonHtml(): string {
       incomplete basis, which in turn came out ${direction} the best attempt from someone holding no key at all —
       and both of those were rejected. Withholding the completion rows leaves a rank-deficient basis, so round-off
       cannot cancel the target in all ${2 * TOY_N} directions, and its results are no better than the public-only
-      attempt. That gap is the entire security argument, and it is the thing the illustrative flow in Panel 3 cannot
-      show, because that flow never reads the private key at all.</p>
+      attempt. That measured gap illustrates what the completed basis changes in this toy round-off experiment; it is
+      not the full security argument for Falcon. The illustrative flow in Panel 3 cannot show even this dependency,
+      because that flow never reads the private key at all.</p>
       <p class="small-note" id="td-reading-caveat">What this does <em>not</em> show: that a party holding (f, g) is
       no better off than the public. Key generation above derives (F, G) from (f, g) by solving f·G − g·F = q, and
       an (f, g) holder can run that same solve. This button withholds the completion <em>procedure</em>, not just
