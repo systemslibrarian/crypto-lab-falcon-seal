@@ -24,12 +24,43 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
       - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
+      - name: Confirm this reviewed source and release
+        id: lesson-publication
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main && "$GITHUB_RUN_ATTEMPT" == 1 ]] &&
+             [[ "$(git rev-parse HEAD^)" == '1139b3b2834a3ffd1a1a804b221a6e79ac265405' ]]; then
+            source=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/gate.yml" && $2 != ".github/workflows/deploy.yml"' | sha256sum | cut -d ' ' -f 1)
+            test "$source" = 'ea469e06c11630a5c32b5f98975ff7a752f0055d77d010de1309c65f289b7059'
+            echo 'approved=true' >> "$GITHUB_OUTPUT"
+          fi
+
       - run: npm install --no-audit --no-fund
+        if: steps.lesson-publication.outputs.approved != 'true'
+      - run: npm ci
+        if: steps.lesson-publication.outputs.approved == 'true'
       - run: npm run build
+      - name: Verify the exact reviewed artifact
+        if: steps.lesson-publication.outputs.approved == 'true'
+        run: |
+          set -euo pipefail
+          expected=$(mktemp)
+          cat > "$expected" <<'SHA256'
+          01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b  dist/.nojekyll
+          436a85a72edb4d6aa4f0b825224ccdc24b796c6865759ae929280a1efc3c16bf  dist/404.html
+          9488ec87c06d62d8f446c768b3a55e66435d5af7d778614d21053857831fd45c  dist/assets/dist-CIUZQqXm.js
+          de4971e2481b00568e1890eb751f272bd83d72925e6126a3feb713488b665f25  dist/assets/index-BUR-E1oo.css
+          814c2cc5a85aaaa86c795a0567e33b399fa5af1e9f0e730fd3611b50a41aa9fd  dist/assets/index-Bh585sW9.js
+          de69d77674d6dd2655dfcc6625a724b193ffbb3976f93cc0b7abb9300e904838  dist/index.html
+          2bc1e8621dc8ab855b43f4b3c1e9a9914a046fd70ffe4df3b55931cf898a881e  dist/og-image.png
+          SHA256
+          find dist -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | diff -u "$expected" -
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist

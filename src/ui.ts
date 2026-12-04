@@ -856,13 +856,9 @@ export function renderApp(root: HTMLElement): void {
         </div>
         <div id="real-falcon-info" class="output" aria-live="polite"></div>
         <p class="small-note">
-          This build emits Falcon's <em>variable-length compressed</em> signature inside a fixed-size buffer. 1,330 B is PQClean's
-          <code>CRYPTO_BYTES</code> for falcon-1024 — the <em>maximum</em> length that encoding can reach, not a padded format. The number you
-          will see reported above is <strong>1,332 B</strong>, because the <code>falcon-crypto</code> WebAssembly wrapper prepends a 2-byte
-          little-endian length prefix and hands back the whole buffer; the signature proper is the length that prefix names, and the tail is
-          unused zero fill — which is why flipping the last byte still verifies. Falcon's own <em>padded</em> format is a fixed 1,280 B for
-          Falcon-1024 (spec v1.2 Table 3.3, <code>sbytelen</code>); unpadded signatures have no fixed size and are on average slightly shorter
-          than padded ones (spec §3.11.3).
+          The result reports the <em>compressed signature</em> and the <em>wrapper buffer</em> separately.
+          The two-byte prefix records how many following bytes belong to the signature. The rest of the buffer is unused.
+          Falcon-1024's fixed 1,280-byte padded format is a separate encoding (specification v1.2, Table 3.3 and §3.11.3).
         </p>
       </section>
 
@@ -1449,7 +1445,7 @@ function bindEvents(root: HTMLElement): void {
               <thead><tr><th>Step</th><th>Result</th><th>Time</th></tr></thead>
               <tbody>
                 <tr><th scope="row">Key generation</th><td>public key ${run.publicKeyBytes} B · private key ${run.privateKeyBytes} B</td><td>${run.keygenMs.toFixed(1)} ms</td></tr>
-                <tr><th scope="row">Sign your message</th><td>signature ${run.signatureBytes} B · <code class="mono">${run.signatureHexPreview}…</code></td><td>${run.signMs.toFixed(1)} ms</td></tr>
+                <tr><th scope="row">Sign your message</th><td>Compressed signature <strong data-testid="compressed-signature-bytes">${run.compressedSignatureBytes} B</strong> · wrapper buffer <span data-testid="signature-buffer-bytes">${run.signatureBytes} B</span> · first signature bytes <code class="mono">${run.signatureHexPreview}…</code></td><td>${run.signMs.toFixed(1)} ms</td></tr>
                 <tr><th scope="row">Verify</th><td>${run.verified ? '✅ valid' : '❌ INVALID'}</td><td>${run.verifyMs.toFixed(1)} ms</td></tr>
                 <tr><th scope="row">Verify tampered message</th><td>${run.tamperedVerified ? '❌ ACCEPTED (bad!)' : '✅ rejected, as it must be'}</td><td>—</td></tr>
               </tbody>

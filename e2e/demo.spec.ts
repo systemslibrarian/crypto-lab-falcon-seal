@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
 
 test('the guided tour visits the toy trapdoor panel before finishing on the WASM panel', async ({ page }) => {
   await page.goto('./');
@@ -94,4 +95,23 @@ test('full demo flow in a real browser, including the WASM panel', async ({ page
 
   // Visual record.
   await page.screenshot({ path: 'test-results/screenshot-dark.png', fullPage: true });
+});
+
+test('the measured signature separates compressed bytes from the wrapper', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('./');
+  await page.locator('#message-input').fill('é🔏');
+  await page.locator('#real-falcon-btn').click();
+  const output = page.locator('#real-falcon-info');
+  await expect(output.getByTestId('signature-buffer-bytes')).toHaveText('1332 B', { timeout: 60_000 });
+  const actual = Number.parseInt(await output.getByTestId('compressed-signature-bytes').innerText(), 10);
+  expect(actual).toBeGreaterThan(0);
+  expect(actual).toBeLessThanOrEqual(1330);
+  await expect(output).toContainText('6-byte message');
+  const { violations } = await new AxeBuilder({ page }).include('#panel-6')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(violations).toEqual([]);
+  await expect(output).toContainText('valid');
+  await page.locator('#message-input').fill('Different message');
+  await expect(output).toBeEmpty();
 });

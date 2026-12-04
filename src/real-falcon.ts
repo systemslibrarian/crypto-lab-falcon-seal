@@ -33,6 +33,7 @@ export type RealFalconRun = {
   publicKeyBytes: number;
   privateKeyBytes: number;
   signatureBytes: number;
+  compressedSignatureBytes: number;
   keygenMs: number;
   signMs: number;
   verifyMs: number;
@@ -55,12 +56,18 @@ export async function runRealFalcon(message: string): Promise<RealFalconRun> {
   const t3 = performance.now();
   const tamperedVerified = await falcon.verifyDetached(signature, encoder.encode(`${message} [tampered]`), keyPair.publicKey);
 
-  const preview = [...signature.slice(0, 24)].map((b) => b.toString(16).padStart(2, '0')).join('');
+  const frameBytes = 2;
+  const compressedSignatureBytes = new DataView(signature.buffer, signature.byteOffset, signature.byteLength).getUint16(0, true);
+  if (compressedSignatureBytes === 0 || compressedSignatureBytes > signature.length - frameBytes) {
+    throw new Error('Unexpected Falcon signature buffer length.');
+  }
+  const preview = [...signature.subarray(frameBytes, frameBytes + Math.min(24, compressedSignatureBytes))].map((b) => b.toString(16).padStart(2, '0')).join('');
 
   return {
     publicKeyBytes: keyPair.publicKey.length,
     privateKeyBytes: keyPair.privateKey.length,
     signatureBytes: signature.length,
+    compressedSignatureBytes,
     keygenMs: t1 - t0,
     signMs: t2 - t1,
     verifyMs: t3 - t2,
