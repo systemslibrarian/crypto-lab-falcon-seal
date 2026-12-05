@@ -653,6 +653,8 @@ ${escapeHtml(state.message)}</textarea>
             <span class="status-chip recommended">RECOMMENDED (size-constrained environments)</span>
           </div>
         </form>
+        <p class="small-note">Both copy options include the message text. Share only fictional classroom examples.</p>
+        <p id="copy-info" class="output" role="status" aria-live="polite"></p>
         <p>
           <strong>In real Falcon:</strong> the signer hashes the message with a fresh nonce into a challenge polynomial c whose every coefficient is uniform mod q — HashToPoint, spec v1.2 §3.7 Algorithm 3; it is <em>not</em> sparse, and the weight-40 ±1 c this demo draws is a demo choice — and then uses the trapdoor basis (f, g, F, G) to sample a <em>short</em> pair (s₁, s₂) that satisfies the fixed equation s₁ + s₂·h = c. The challenge dictates what s must satisfy; finding a short solution to it without the trapdoor is the hard lattice problem.
         </p>
@@ -1020,6 +1022,7 @@ function bindEvents(root: HTMLElement): void {
     state.signResult = null;
     state.verifyResult = null;
     clearOutput('#sign-info');
+    clearOutput('#copy-info');
     clearOutput('#forge-info');
     updateAttempts();
     updateChallenge();
@@ -1169,50 +1172,63 @@ function bindEvents(root: HTMLElement): void {
   verifyBtn?.addEventListener('click', () => { void checkSignature(false); });
   tamperBtn?.addEventListener('click', () => { void checkSignature(true); });
 
-  const copyText = async (text: string): Promise<void> => {
+  const copyText = async (text: string): Promise<boolean> => {
     try {
       await navigator.clipboard.writeText(text);
+      return true;
     } catch {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      document.body.appendChild(ta);
-      ta.select();
+      const focused = document.activeElement;
+      const field = document.createElement('textarea');
+      field.value = text;
+      field.readOnly = true;
+      field.style.cssText = 'position:fixed;inset-block-start:0;inset-inline-start:-9999px';
+      document.body.appendChild(field);
       try {
-        document.execCommand('copy');
+        field.select();
+        return document.execCommand('copy');
+      } catch {
+        return false;
       } finally {
-        document.body.removeChild(ta);
+        field.remove();
+        if (focused instanceof HTMLElement && focused.isConnected) focused.focus();
       }
     }
   };
-  const flashLabel = (btn: HTMLButtonElement, done: string, restore: string): void => {
-    btn.textContent = done;
-    setTimeout(() => {
-      btn.textContent = restore;
-    }, 1500);
+
+  const copyInfo = root.querySelector<HTMLElement>('#copy-info');
+  const reportCopy = (copied: boolean, current: boolean, label: string): void => {
+    if (!copyInfo?.isConnected) return;
+    if (copied) {
+      setStatus('copy-info', current ? `${label} copied.` : `${label} for an earlier message copied.`, current ? 'ok' : 'warn');
+    } else {
+      setStatus('copy-info', `The browser blocked copying. ${label} was not copied.`, 'bad');
+    }
   };
 
   copyBtn?.addEventListener('click', async () => {
-    if (!state.signResult) {
-      setStatus('verify-info', 'Sign a message first, then copy.', 'warn');
+    const signed = state.signResult;
+    if (!signed) {
+      setStatus('copy-info', 'Sign a message first, then copy.', 'warn');
       return;
     }
     const json = signatureToJson(
-      state.signResult.signature,
+      signed.signature,
       state.signedMessage,
-      state.signResult.rejectionBound,
-      state.signResult.finalSquaredNorm,
+      signed.rejectionBound,
+      signed.finalSquaredNorm,
       state.keyPair?.publicKey
     );
-    await copyText(json);
-    flashLabel(copyBtn, 'Copied ✓', 'Copy as JSON');
+    clearOutput('#copy-info');
+    reportCopy(await copyText(json), state.signResult === signed, 'Signature JSON');
   });
 
   const shareBtn = root.querySelector<HTMLButtonElement>('#share-btn');
   shareBtn?.addEventListener('click', async () => {
     const message = msgInput?.value ?? state.message;
+    const revision = messageRevision;
     const url = `${window.location.origin}${window.location.pathname}#m=${encodeShareMessage(message)}`;
-    await copyText(url);
-    flashLabel(shareBtn, 'Link copied ✓', 'Copy share link');
+    clearOutput('#copy-info');
+    reportCopy(await copyText(url), revision === messageRevision, 'Share link');
   });
 
   sampleBtn?.addEventListener('click', () => {

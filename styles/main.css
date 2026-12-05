@@ -300,6 +300,14 @@ textarea {
   display: none;
 }
 
+/* Keep the empty clipboard status available to assistive technology. */
+#copy-info:empty {
+  display: block;
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+
 .ok {
   border-color: var(--ok);
 }

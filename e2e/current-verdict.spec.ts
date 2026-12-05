@@ -69,3 +69,39 @@ test('Falcon share links reopen the exact classroom text', async ({ page }) => {
     expect.soft(await message.inputValue()).toBe(text);
   }
 });
+
+test('Falcon copy controls report a refused clipboard and keep stable labels', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 840 });
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: async () => { throw new DOMException('Denied', 'NotAllowedError'); } },
+    });
+    document.execCommand = () => false;
+  });
+  await page.goto('.');
+  const status = page.locator('#copy-info');
+  const share = page.locator('#share-btn');
+  await share.press('Enter');
+  await expect(share).toBeFocused();
+  await expect(share).toHaveText('Copy share link');
+  await expect(status).toContainText('Share link was not copied.');
+  await expect(status).toHaveAttribute('role', 'status');
+
+  await page.locator('#keygen-btn').click();
+  await expect(page.locator('#key-info')).toContainText('keypair ready');
+  await page.locator('#sign-btn').click();
+  await expect(page.locator('#sign-info')).toContainText(/published sig size/i);
+  const copy = page.locator('#copy-btn');
+  await copy.press('Enter');
+  await expect(copy).toBeFocused();
+  await expect(copy).toHaveText('Copy as JSON');
+  await expect(status).toContainText('Signature JSON was not copied.');
+  await expect(page.locator('#panel-3')).toContainText('Both copy options include the message text.');
+  await page.evaluate(() => { document.execCommand = () => true; });
+  await share.press('Enter');
+  await expect(status).toContainText('Share link copied.');
+  const axe = await new AxeBuilder({ page })
+    .include('#copy-info').include('#copy-btn').include('#share-btn')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(axe.violations.map(({ id }) => id)).toEqual([]);
+});
