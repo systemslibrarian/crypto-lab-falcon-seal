@@ -54,10 +54,9 @@ const DEFAULT_MESSAGE = 'Falcon keeps signatures compact for bandwidth-constrain
 function initialMessage(): string {
   try {
     const m = new URLSearchParams(window.location.hash.slice(1)).get('m');
-    if (!m) return DEFAULT_MESSAGE;
+    if (m === null) return DEFAULT_MESSAGE;
     const bytes = Uint8Array.from(atob(m.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
-    const text = new TextDecoder().decode(bytes).slice(0, 2000);
-    return text || DEFAULT_MESSAGE;
+    return new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes);
   } catch {
     return DEFAULT_MESSAGE;
   }
@@ -377,10 +376,6 @@ function renderVerifyBlock(v: VerifyResult, note?: string): string {
   `;
 }
 
-function renderVerify(): string {
-  return state.verifyResult ? renderVerifyBlock(state.verifyResult) : '';
-}
-
 function renderAttack(): string {
   const attack = state.attackState;
   if (!attack || attack.rounds.length === 0) {
@@ -647,7 +642,8 @@ export function renderApp(root: HTMLElement): void {
         <h2 id="p3-title">Panel 3 — Sign and Verify</h2>
         <form id="sign-form" class="form" aria-label="Sign and verify form">
           <label for="message-input">Message</label>
-          <textarea id="message-input" rows="5" required aria-label="Message to sign">${escapeHtml(state.message)}</textarea>
+          <textarea id="message-input" rows="5" required aria-label="Message to sign">
+${escapeHtml(state.message)}</textarea>
           <div class="actions">
             <button id="sign-btn" class="btn" type="submit" aria-label="Sign message with illustrative Falcon flow">Sign</button>
             <button id="verify-btn" class="btn alt" type="button" aria-label="Verify current signature">Verify</button>
@@ -922,10 +918,10 @@ function updateChallenge(): void {
   if (host) host.innerHTML = renderChallengeStrip();
 }
 
-function updateVerify(): void {
+function updateVerify(note?: string): void {
   const host = document.getElementById('verify-info');
   if (host) {
-    host.innerHTML = renderVerify();
+    host.innerHTML = state.verifyResult ? renderVerifyBlock(state.verifyResult, note) : '';
     host.classList.remove('ok', 'warn', 'bad');
     if (state.verifyResult) host.classList.add(state.verifyResult.overall ? 'ok' : 'bad');
   }
@@ -1010,6 +1006,7 @@ function bindEvents(root: HTMLElement): void {
   let keyRevision = 0;
   let messageRevision = 0;
   let pasteRevision = 0;
+  let verifyRevision = 0;
   const clearOutput = (id: string) => {
     const output = root.querySelector<HTMLElement>(id);
     if (output) {
@@ -1018,6 +1015,7 @@ function bindEvents(root: HTMLElement): void {
     }
   };
   const clearSignature = () => {
+    verifyRevision++;
     state.signedMessage = '';
     state.signResult = null;
     state.verifyResult = null;
@@ -1125,6 +1123,7 @@ function bindEvents(root: HTMLElement): void {
     const revision = messageRevision;
     const key = state.keyPair;
     state.message = message;
+    clearSignature();
     setStatus('sign-info', `Signing with illustrative ${state.parameterSetName} flow…`);
     try {
       const result = await signFalconIllustrative(message, key);
@@ -1146,31 +1145,29 @@ function bindEvents(root: HTMLElement): void {
     }
   });
 
-  verifyBtn?.addEventListener('click', async () => {
-    if (!state.keyPair || !state.signResult) {
+  const checkSignature = async (changed: boolean) => {
+    const key = state.keyPair;
+    const signed = state.signResult;
+    if (!key || !signed) {
       setStatus('verify-info', 'Generate a keypair and sign before verifying.', 'warn');
       return;
     }
-    const message = msgInput?.value ?? '';
-    const signed = state.signResult;
-    const verdict = await verifyFalconIllustrative(message, signed.signature, state.keyPair.publicKey);
-    if (signed !== state.signResult) return;
-    state.verifyResult = verdict;
-    updateVerify();
-  });
-
-  tamperBtn?.addEventListener('click', async () => {
-    if (!state.keyPair || !state.signResult) {
-      setStatus('verify-info', 'Sign a message first to run the tamper test.', 'warn');
-      return;
+    const message = changed ? `${state.signedMessage} [tampered]` : msgInput?.value ?? '';
+    const revision = ++verifyRevision;
+    state.verifyResult = null;
+    setStatus('verify-info', changed ? 'Checking the changed message…' : 'Checking the original message…', 'warn');
+    try {
+      const verdict = await verifyFalconIllustrative(message, signed.signature, key.publicKey);
+      if (revision !== verifyRevision || signed !== state.signResult) return;
+      state.verifyResult = verdict;
+      updateVerify(changed ? 'Changed message check' : 'Original message check');
+    } catch {
+      if (revision !== verifyRevision || signed !== state.signResult) return;
+      setStatus('verify-info', 'The classroom check could not finish. Try it again.', 'bad');
     }
-    const tampered = `${state.signedMessage} [tampered]`;
-    const signed = state.signResult;
-    const verdict = await verifyFalconIllustrative(tampered, signed.signature, state.keyPair.publicKey);
-    if (signed !== state.signResult) return;
-    state.verifyResult = verdict;
-    updateVerify();
-  });
+  };
+  verifyBtn?.addEventListener('click', () => { void checkSignature(false); });
+  tamperBtn?.addEventListener('click', () => { void checkSignature(true); });
 
   const copyText = async (text: string): Promise<void> => {
     try {

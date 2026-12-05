@@ -1,0 +1,71 @@
+import { expect, test } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+
+test('the latest Falcon message check owns the visible verdict', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 840 });
+  await page.goto('.');
+  await page.locator('#keygen-btn').click();
+  await expect(page.locator('#key-info')).toContainText('keypair ready');
+  await page.locator('#message-input').fill('Classroom café');
+  await page.locator('#sign-btn').click();
+  await expect(page.locator('#sign-info')).toContainText('published sig size');
+  const output = page.locator('#verify-info');
+  const verify = page.locator('#verify-btn');
+  await verify.click();
+  await expect(output).toContainText('Verified');
+
+  await page.evaluate(() => {
+    const digest = crypto.subtle.digest.bind(crypto.subtle);
+    let release = () => {};
+    const paused = new Promise<void>((resolve) => { release = resolve; });
+    const marker = document.createElement('button');
+    marker.id = 'finish-first-check';
+    marker.addEventListener('click', release, { once: true });
+    crypto.subtle.digest = async (...args) => {
+      crypto.subtle.digest = digest;
+      document.body.append(marker);
+      await paused;
+      return digest(...args);
+    };
+  });
+
+  await verify.click();
+  await expect(page.locator('#finish-first-check')).toBeAttached();
+  await expect.soft(output).toContainText('Checking the original message', { timeout: 750 });
+  await expect.soft(output.locator('.ok-badge')).toHaveCount(0, { timeout: 750 });
+  await page.locator('#tamper-btn').click();
+  await expect(output).toContainText('Rejected');
+
+  await page.locator('#finish-first-check').evaluate((marker: HTMLElement) => {
+    marker.click();
+    marker.remove();
+  });
+  await page.evaluate(async () => {
+    await crypto.subtle.digest('SHA-256', Uint8Array.of(42));
+    await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+  });
+  await expect.soft(output).toContainText('Rejected');
+  await expect.soft(output).toContainText('Changed message check');
+  const axe = await new AxeBuilder({ page }).include('#verify-info')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(axe.violations.map(({ id }) => id)).toEqual([]);
+});
+
+test('Falcon share links reopen the exact classroom text', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: async (value: string) => { document.body.dataset.copied = value; } },
+    });
+  });
+  await page.goto('.');
+  const message = page.locator('#message-input');
+  for (const text of ['\uFEFFé🔏', '\nline two', 'a'.repeat(2000) + '🔏', '']) {
+    await message.fill(text);
+    await page.locator('#share-btn').click();
+    await expect(page.locator('body')).toHaveAttribute('data-copied', /#m=/);
+    const link = (await page.locator('body').getAttribute('data-copied'))!;
+    await page.goto(link);
+    await page.reload();
+    expect.soft(await message.inputValue()).toBe(text);
+  }
+});

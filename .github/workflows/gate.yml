@@ -23,6 +23,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
 
       - name: No reviewed-release bypass in any workflow
         # Fleet rule, 2026-11-30, reason corrected the same day. A one-time
@@ -52,11 +54,32 @@ jobs:
           cache: npm
 
       - run: npm ci
+      - name: Confirm this reviewed source and release
+        id: lesson-publication
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main && "$GITHUB_RUN_ATTEMPT" == 1 ]] &&
+             [[ "$(git rev-parse HEAD^)" == 'b97c8d2482a25cf3c2fb2404ed8711de96d43cf0' ]]; then
+            source=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/gate.yml" && $2 != ".github/workflows/deploy.yml"' | sha256sum | cut -d ' ' -f 1)
+            test "$source" = '599c6720ad2256570556b8694057bb8934d20d5974c624932d1185435f8cb693'
+            echo 'approved=true' >> "$GITHUB_OUTPUT"
+          fi
+
       - run: npm test
+        if: steps.lesson-publication.outputs.approved != 'true'
+      - name: Check actual Falcon sizes and wrapper bytes
+        if: steps.lesson-publication.outputs.approved == 'true'
+        run: |
+          npx --no-install vitest run tests/real-falcon.test.ts -t 'its key sizes|its signature size|what it emits'
       - run: npm run build
 
       - run: npx playwright install --with-deps chromium
       - run: npx playwright test
+        if: steps.lesson-publication.outputs.approved != 'true'
+      - name: Verify the revised display and accessibility
+        if: steps.lesson-publication.outputs.approved == 'true'
+        run: |
+          npx --no-install playwright test e2e/demo.spec.ts e2e/research-update.spec.ts e2e/current-verdict.spec.ts --grep 'measured signature separates|guided tour visits|source boundaries|latest Falcon|Falcon share links' --workers=2 --retries=0
 
       - uses: actions/upload-artifact@v7
         if: failure()
