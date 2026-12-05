@@ -559,11 +559,11 @@ export function renderApp(root: HTMLElement): void {
           <legend>Parameter set</legend>
           <label class="paramset-opt">
             <input type="radio" name="paramset" value="Falcon-512" ${state.parameterSetName === 'Falcon-512' ? 'checked' : ''} />
-            <span>Falcon-512 <small>(NIST L1, n=512, sig 666 B)</small></span>
+            <span>Falcon-512 <small>(targets NIST L1, n=512, 666 B padded)</small></span>
           </label>
           <label class="paramset-opt">
             <input type="radio" name="paramset" value="Falcon-1024" ${state.parameterSetName === 'Falcon-1024' ? 'checked' : ''} />
-            <span>Falcon-1024 <small>(NIST L5, n=1024, sig 1280 B)</small></span>
+            <span>Falcon-1024 <small>(targets NIST L5, n=1024, 1280 B padded)</small></span>
           </label>
         </fieldset>
         <div class="hero-actions">
@@ -585,10 +585,10 @@ export function renderApp(root: HTMLElement): void {
           <strong>Lattice basis and short vectors:</strong> an NTRU lattice encodes a secret short polynomial pair (f, g) such that <code>h = g · f⁻¹ mod (q, x<sup>n</sup>+1)</code>. The public key h looks random, but the short basis is a trapdoor that enables efficient signing.
         </p>
         <p>
-          <strong>Why the published encodings differ in size:</strong> ML-DSA (Dilithium) works over <em>module</em> lattices and encodes its challenge, response vector and hint; Falcon uses an <em>NTRU</em> trapdoor sampler (Fast Fourier Sampling, Ducas &amp; Prest 2016) and a different compressed signature representation. Their algebra, parameter targets and encodings all differ, so rejection sampling alone does not explain the byte gap. Result: Falcon-512 ≈ 666 B vs ML-DSA-44 ≈ 2 420 B at their stated categories; the comparison table below shows the exact category mismatch.
+          <strong>Why the published encodings differ in size:</strong> ML-DSA (Dilithium) works over <em>module</em> lattices and encodes its challenge, response vector and hint; Falcon uses an <em>NTRU</em> trapdoor sampler (Fast Fourier Sampling, Ducas &amp; Prest 2016) and a different compressed signature representation. Their algebra, parameter targets and encodings all differ, so rejection sampling alone does not explain the byte gap. For example, a Falcon-512 padded signature is 666 B and an ML-DSA-44 signature is 2 420 B; the comparison table below shows the exact category mismatch.
         </p>
         <p>
-          Standard parameter sets: <strong>Falcon-512</strong> (NIST Level 1, n=512, sig ≈ 666 B) and <strong>Falcon-1024</strong> (NIST Level 5, n=1024, sig ≈ 1280 B). The modulus q = 12289 in both cases.
+          Falcon v1.2 specifies <strong>Falcon-512</strong> (targets NIST Level 1, n=512) and <strong>Falcon-1024</strong> (targets NIST Level 5, n=1024). Both use q = 12289. Their padded signatures have fixed lengths. Compressed signatures vary in size.
         </p>
         <h3>Try the trapdoor yourself</h3>
         <p>
@@ -621,8 +621,8 @@ export function renderApp(root: HTMLElement): void {
               <tr><th>Parameter set</th><th>Public key (B)</th><th>Private key (B)</th><th>Signature (B)</th></tr>
             </thead>
             <tbody>
-              <tr><th scope="row">Falcon-512</th><td>897</td><td>1 281</td><td>≈666<sup title="padded; raw is variable and ran 647–664 over 20,000 signatures">†</sup></td></tr>
-              <tr><th scope="row">Falcon-1024</th><td>1 793</td><td>2 305</td><td>≈1 280<sup title="padded; raw is variable and can exceed it — 1,259–1,284 over 20,000 signatures">†</sup></td></tr>
+              <tr><th scope="row">Falcon-512</th><td>897</td><td>1 281</td><td>666 padded<sup>†</sup></td></tr>
+              <tr><th scope="row">Falcon-1024</th><td>1 793</td><td>2 305</td><td>1 280 padded<sup>†</sup></td></tr>
               <tr><th scope="row">ML-DSA-44</th><td>1 312</td><td>2 560</td><td>2 420</td></tr>
               <tr><th scope="row">SLH-DSA-128s</th><td>32</td><td>64</td><td>7 856</td></tr>
             </tbody>
@@ -1438,9 +1438,11 @@ function bindEvents(root: HTMLElement): void {
   // Real Falcon (WASM).
   const realBtn = root.querySelector<HTMLButtonElement>('#real-falcon-btn');
   realBtn?.addEventListener('click', async () => {
+    if (realBtn.getAttribute('aria-disabled') === 'true') return;
     const revision = messageRevision;
     const message = state.message;
-    realBtn.disabled = true;
+    realBtn.setAttribute('aria-disabled', 'true');
+    realBtn.setAttribute('aria-busy', 'true');
     setStatus('real-falcon-info', 'Loading the Falcon-1024 WebAssembly module and generating a real keypair (this is the slow, real thing)…');
     try {
       const run = await runRealFalcon(message);
@@ -1480,7 +1482,8 @@ function bindEvents(root: HTMLElement): void {
         'warn'
       );
     } finally {
-      realBtn.disabled = false;
+      realBtn.removeAttribute('aria-disabled');
+      realBtn.removeAttribute('aria-busy');
     }
   });
 

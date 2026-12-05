@@ -101,7 +101,9 @@ test('the measured signature separates compressed bytes from the wrapper', async
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('./');
   await page.locator('#message-input').fill('é🔏');
-  await page.locator('#real-falcon-btn').click();
+  const run = page.locator('#real-falcon-btn');
+  await run.focus();
+  await run.press('Enter');
   const output = page.locator('#real-falcon-info');
   await expect(output.getByTestId('signature-buffer-bytes')).toHaveText('1332 B', { timeout: 60_000 });
   const actual = Number.parseInt(await output.getByTestId('compressed-signature-bytes').innerText(), 10);
@@ -112,6 +114,10 @@ test('the measured signature separates compressed bytes from the wrapper', async
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(violations).toEqual([]);
   await expect(output).toContainText('valid');
+  await expect(run).toBeFocused();
+  await expect(run).toBeEnabled();
+  await expect(page.locator('#panel-2 table')).toContainText('1 280 padded');
+  await expect(page.locator('#panel-1')).toContainText('Compressed signatures vary in size.');
   await page.locator('#message-input').fill('Different message');
   await expect(output).toBeEmpty();
 });
