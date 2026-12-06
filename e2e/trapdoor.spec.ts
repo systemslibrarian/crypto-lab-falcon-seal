@@ -115,7 +115,11 @@ test('the page states the toy scale and the round-off caveat on screen', async (
   await expect(panel).toContainText('Falcon-512');
   await expect(panel).toContainText('Nguyen–Regev');
   await expect(panel).toContainText('90,000 signatures');
-  await expect(panel).toContainText('80,000 signatures plus 5,000 descent iterations failed');
-  await expect(panel).toContainText('not a trace count for Falcon');
+  await expect(panel).toContainText('90,000 signatures without using NTRU lattice symmetries');
+  await expect(panel).toContainText('as few as 400 signatures when using those symmetries');
+  await expect(panel.getByRole('link', { name: /Nguyen–Regev/ })).toHaveAttribute(
+    'href', 'https://doi.org/10.1007/s00145-008-9031-0',
+  );
+  await expect(panel).toContainText('neither is a trace count for Falcon');
   await expect(panel).toContainText('round-off');
 });

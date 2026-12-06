@@ -83,9 +83,10 @@ export function trapdoorPanelHtml(): string {
           the trapdoor from h in milliseconds. It is a mechanism exhibit, not a cipher.
           It also uses Babai <strong>round-off</strong>, not Falcon's randomized fast-Fourier Gaussian sampler. Round-off
           is the NTRUSign approach and it <em>leaks</em>: each signature is a point in the fundamental parallelepiped of
-          the secret basis. In Nguyen–Regev's unperturbed NTRUSign-251 experiment, the minimum observed successful run
-          used <strong>90,000 signatures</strong>; 80,000 signatures plus 5,000 descent iterations failed. That is a
-          source-specific historical NTRUSign result, not a trace count for Falcon or this toy panel. Replacing round-off
+          the secret basis. <a href="https://doi.org/10.1007/s00145-008-9031-0">Nguyen–Regev, §§5.1.1–5.1.2</a>,
+          report <strong>90,000 signatures</strong> without using NTRU lattice symmetries and
+          <strong>as few as 400 signatures</strong> when using those symmetries. Both are results for
+          unperturbed NTRUSign-251; neither is a trace count for Falcon or this toy panel. Replacing round-off
           with discrete Gaussian sampling is exactly why Falcon exists, and that replacement is the one piece of Falcon
           this panel does not implement.
         </p>

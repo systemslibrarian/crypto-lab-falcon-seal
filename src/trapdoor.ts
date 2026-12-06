@@ -34,9 +34,9 @@
  *    exhibit, not a cipher.
  *  - Babai ROUND-OFF, not Falcon's fast-Fourier Gaussian sampler. Round-off is
  *    the NTRUSign approach, and it leaks: every signature is a point in the
- *    fundamental parallelepiped of the secret basis. Nguyen–Regev's minimum
- *    observed successful run for unperturbed NTRUSign-251 used 90,000
- *    signatures; 80,000 plus 5,000 descent iterations failed. Falcon replaces
+ *    fundamental parallelepiped of the secret basis. Nguyen–Regev §§5.1.1–5.1.2
+ *    report 90,000 signatures without using NTRU symmetries and as few as 400
+ *    when using them, both for unperturbed NTRUSign-251. Falcon replaces
  *    round-off with randomized discrete Gaussian sampling for precisely that
  *    reason. This is a source-specific NTRUSign result, not a Falcon trace
  *    count, and the randomized sampler is the single most important thing the
