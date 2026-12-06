@@ -608,7 +608,7 @@ export function renderApp(root: HTMLElement): void {
         <p class="warning" role="note" aria-label="Disclosure note">
           <strong>Illustrative — not production Falcon.</strong> This demo computes a <em>real</em> NTRU public key <code>h = g · f⁻¹ mod (q, x<sup>n</sup>+1)</code> via negacyclic NTT. The signing flow here, however, does not merely swap in an educational sampler — it does not use the trapdoor at all. This keygen stops at (f, g, h) and never computes or retains the completing pair (F, G) by solving f·G − g·F = q at these parameters, and Panel 3's signer never reads (f, g). That is an implementation omission, not a claim that a valid completion cannot exist. See the warnings there — and see <a href="#panel-7">Panel 7</a>, which does solve that equation and does sign with the trapdoor, at n = 8 instead of 512.
         </p>
-        <p><strong>Private key:</strong> short polynomial pair (f, g) with coefficients in {−1, 0, +1}, forming a short basis of the NTRU lattice. Real Falcon extends this to the full basis (f, g, F, G) with an NTRU solve; this build does not, and its (f, g) are ternary rather than sampled at Falcon's σ<sub>f,g</sub>.</p>
+        <p><strong>Private key:</strong> this panel samples a short ternary polynomial pair (f, g). Real Falcon samples its own (f, g) distribution and solves for (F, G) to complete the NTRU basis. The reference Falcon-1024 code in Panel 6 performs that full key generation.</p>
         <p><strong>Public key:</strong> h = g · f⁻¹ mod q in the ring R<sub>q</sub> = Z<sub>q</sub>[x]/(x<sup>n</sup>+1). Computed here via NTT-based polynomial inversion (q = 12289 is NTT-friendly: q−1 = 12288 is divisible by 2n for both n=512 and n=1024). This part is real.</p>
         <p><strong>Trapdoor:</strong> in Falcon, the short basis enables Gram-Schmidt orthogonalization (as an LDL tree over the ring, using sufficiently precise arithmetic), which is what makes randomized Fast Fourier Sampling possible during signing. Reference implementations use floating point; fixed-point alternatives also exist. Panels 1–3 have only an integer NTT mod q, which does not supply either sampler. <a href="#panel-7">Panel 7</a> takes the other route: it drops to n = 8, solves the NTRU equation exactly in BigInt arithmetic for the completion (F, G), and signs by Babai round-off against the full basis — a real trapdoor, and a real dependence on the private key, with round-off standing in for Fast Fourier Sampling and labelled as such.</p>
         <p id="ffo-boundary" class="small-note"><strong>What the FFO citation proves:</strong> Ducas–Prest gives the structured orthogonalization and nearest-plane algorithms and their arithmetic-operation complexity. The paper explicitly assumes unit-cost real arithmetic and does not study floating-point approximation or numerical stability. It therefore does not by itself prove Falcon's precision budget, constant-time behavior, or side-channel resistance.</p>
@@ -1096,7 +1096,7 @@ function bindEvents(root: HTMLElement): void {
       const measuredPrivBytes = (state.keyPair.privateKey.f.length + state.keyPair.privateKey.g.length) * 2;
       setStatus(
         'key-info',
-        `${state.parameterSetName} keypair ready in ${ms} ms. Published key sizes: public h ${state.keyPair.publicKey.encodedSizeBytes} B · private (f, g) ${state.keyPair.privateKey.encodedSizeBytes} B — those are the Falcon spec figures, not measurements of this object. What this build actually holds in memory is uncompressed Int16 coefficient vectors: h ${measuredPubBytes} B · (f, g) ${measuredPrivBytes} B.${regenNote} h was computed as g · f⁻¹ mod (q=${state.keyPair.publicKey.q}, x^${state.keyPair.publicKey.n}+1).`,
+        `${state.parameterSetName} keypair ready in ${ms} ms. Published key sizes: public h ${state.keyPair.publicKey.encodedSizeBytes} B · encoded Falcon private key ${state.keyPair.privateKey.encodedSizeBytes} B. These are specification sizes. The encoded private key stores f, g and F, with G reconstructed when needed. What this build actually holds in memory is uncompressed Int16 coefficient vectors: h ${measuredPubBytes} B · (f, g) ${measuredPrivBytes} B.${regenNote} h was computed as g · f⁻¹ mod (q=${state.keyPair.publicKey.q}, x^${state.keyPair.publicKey.n}+1).`,
         'ok'
       );
       state.signResult = null;
@@ -1518,7 +1518,7 @@ function bindEvents(root: HTMLElement): void {
       {
         target: '#panel-2',
         title: 'Key generation — for real',
-        body: 'We just generated a keypair: short secret polynomials (f, g) and the public key h = g·f⁻¹ mod (q, xⁿ+1), computed with a real number-theoretic transform. h looks random; (f, g) is the short basis you just used.',
+        body: 'We just generated a keypair: short secret polynomials (f, g) and the public key h = g·f⁻¹ mod (q, xⁿ+1), computed with a real number-theoretic transform. The illustrated pair (f, g) is part of a trapdoor basis. This step stops before the NTRU solve that completes the basis.',
         action: () => root.querySelector<HTMLButtonElement>('#keygen-btn')?.click()
       },
       {

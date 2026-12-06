@@ -121,3 +121,14 @@ test('the measured signature separates compressed bytes from the wrapper', async
   await page.locator('#message-input').fill('Different message');
   await expect(output).toBeEmpty();
 });
+
+
+test('Falcon published private key sizes describe the encoded key', async ({ page }) => {
+  await page.goto('./');
+  await expect(page.locator('#panel-2')).toContainText('Panel 6 performs that full key generation');
+  await page.locator('#keygen-btn').click();
+  const output = page.locator('#key-info');
+  await expect(output).toContainText('encoded Falcon private key 1281 B');
+  await expect(output).toContainText('stores f, g and F, with G reconstructed when needed');
+  await expect(output).toContainText('(f, g) 2048 B');
+});
