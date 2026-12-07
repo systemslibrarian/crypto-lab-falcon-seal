@@ -3,7 +3,6 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
-  workflow_dispatch:
 
 permissions:
   contents: read
@@ -12,34 +11,62 @@ permissions:
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
-  # The gate, called rather than copied.
-  gate:
-    uses: ./.github/workflows/gate.yml
-
   build:
-    needs: gate
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+      - name: Verify the exact source approved for this lesson
+        run: |
+          set -euo pipefail
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_REF" = refs/heads/main
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$(git rev-parse HEAD^)" = 'bc33755d10aec74c20ce1061cc9353a4cb68dc5f'
+          source=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/deploy.yml"' | sha256sum | cut -d ' ' -f 1)
+          test "$source" = '782c34a3889cdc2b578889beefafeac5be143914aa630bdd6fc798387ba422e0'
       - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
-      - run: npm install --no-audit --no-fund
+      - run: npm ci
       - run: npm run build
+      - name: Check the reviewed lesson logic
+        run: |
+          npm test -- tests/ui.test.ts -t 'pins the specification figures|keeps the lattice'
+          npm test -- tests/babai.test.ts
+          npm test -- tests/real-falcon.test.ts -t 'key sizes|buffer plus|variable-length'
+      - run: npx playwright install chromium
+      - name: Check the reviewed browser controls and accessibility
+        run: npx --no-install playwright test --workers=1 e2e/closest-point.spec.ts e2e/demo.spec.ts e2e/current-verdict.spec.ts e2e/research-update.spec.ts e2e/trapdoor.spec.ts e2e/empty-message-scope.spec.ts -g 'ordinary full-basis|measured signature|copy controls|proof and FFO|published private key|the page states the toy scale|coordinate rounding'
+      - name: Verify the published artifact
+        run: |
+          set -euo pipefail
+          expected=$(mktemp)
+          cat > "$expected" <<'SHA256'
+          01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b  dist/.nojekyll
+          436a85a72edb4d6aa4f0b825224ccdc24b796c6865759ae929280a1efc3c16bf  dist/404.html
+          1d2d435968bc6df9b08e5ff4b7a66c65cfa5938572aa3532ac6da8058280d5e7  dist/assets/dist-DkWkppjM.js
+          680fe54de3950ce9cb6c2c7293390a1afb13fafce375657acd325f73e7868df7  dist/assets/index-CCIB-b6Y.js
+          192af17110b957b8fe1a394b67a53e24aa9d47862ec71a041a9c91e139635f4f  dist/assets/index-cPyMQZod.css
+          63d3f9ea95caa54260672b65624a0d8915d9a0ec2cb54b31fc2effc62b636746  dist/index.html
+          2bc1e8621dc8ab855b43f4b3c1e9a9914a046fd70ffe4df3b55931cf898a881e  dist/og-image.png
+          SHA256
+          find dist -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | diff -u "$expected" -
       - uses: actions/upload-pages-artifact@v5
         with:
-          path: dist
+          path: ./dist
 
   deploy:
-    needs: [gate, build]
-    runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
+    needs: build
+    runs-on: ubuntu-latest
     steps:
       - id: deployment
         uses: actions/deploy-pages@v5

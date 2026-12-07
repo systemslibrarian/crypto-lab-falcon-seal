@@ -91,9 +91,11 @@ export function trapdoorPanelHtml(): string {
           this panel does not implement.
         </p>
 
+        <p class="small-note" id="td-message-scope">This toy panel uses the message from Panel 3.
+          If that field is empty, the toy panel uses the literal text <code>Falcon</code>.</p>
         <div class="actions">
           <button id="td-keygen" class="btn" type="button">1 · Generate a real trapdoor key</button>
-          <button id="td-sign" class="btn" type="button" disabled>2 · Sign with the full trapdoor</button>
+          <button id="td-sign" class="btn" type="button" aria-describedby="td-message-scope" disabled>2 · Sign with the full trapdoor</button>
           <button id="td-half" class="btn" type="button" disabled>3 · Attempt signing with an incomplete n-row basis</button>
           <button id="td-forge" class="btn" type="button" disabled>4 · Forge with no private key</button>
           <button id="td-damage" class="btn" type="button" disabled>5 · Damage one coefficient of F</button>
