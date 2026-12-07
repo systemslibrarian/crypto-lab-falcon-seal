@@ -1,5 +1,5 @@
 import { createAttackState, runAttackRound, type AttackState } from './attack';
-import { BAD_BASIS_2D, GOOD_BASIS_2D, babaiRound, closestLatticePoint, distance, type Vec2 } from './babai';
+import { BAD_BASIS_2D, GOOD_BASIS_2D, babaiRound, closestLatticePoint, squaredDistance, type Vec2 } from './babai';
 import { comparisonRowsLevel1, comparisonRowsLevel5, references, type SignatureRow, FALCON_SIG_FOOTNOTE } from './compare';
 import {
   PARAMETER_SETS,
@@ -157,11 +157,10 @@ function latticeSvg(): string {
     const t = state.latticeTarget;
     const snapped = babaiRound(basis, t).point;
     const truest = closestLatticePoint(GOOD_BASIS_2D, t);
-    const errDist = distance(snapped, t);
-    const bestDist = distance(truest, t);
-    // 0.5 = tie tolerance: with the near-orthogonal private basis the only
-    // "misses" are sub-pixel ties between equidistant lattice points.
-    const found = Math.abs(errDist - bestDist) < 0.5;
+    const errDist = squaredDistance(snapped, t);
+    const bestDist = squaredDistance(truest, t);
+    // The canvas uses integer coordinates, so squared distances compare exactly.
+    const found = errDist === bestDist;
     const tx = 150 + t.x;
     const ty = 150 - t.y;
     const sx = 150 + snapped.x;
@@ -173,8 +172,8 @@ function latticeSvg(): string {
       <path d="M ${tx - 6} ${ty - 6} L ${tx + 6} ${ty + 6} M ${tx - 6} ${ty + 6} L ${tx + 6} ${ty - 6}" class="target-x" />
     `;
     verdict = found
-      ? ` <strong>✅ In this two-dimensional illustration, Babai rounding with the ${isPrivate ? 'private short' : 'public long'} basis matched the enumerated closest lattice point</strong> (error ${errDist.toFixed(1)}).`
-      : ` <strong>❌ Babai rounding with the ${isPrivate ? 'private short' : 'public long'} basis missed</strong> — it landed ${errDist.toFixed(1)} away, but the true closest point (dashed ring) is only ${bestDist.toFixed(1)} away.`;
+      ? ` <strong>✅ In this two-dimensional illustration, Babai rounding with the ${isPrivate ? 'private short' : 'public long'} basis reached a closest lattice point</strong> (squared distance ${errDist}).`
+      : ` <strong>❌ Babai rounding with the ${isPrivate ? 'private short' : 'public long'} basis missed</strong> — its squared distance is ${errDist}, and the enumerated minimum (dashed ring) is ${bestDist}.`;
   }
 
   const caption = state.latticeTarget
@@ -592,7 +591,7 @@ export function renderApp(root: HTMLElement): void {
         </p>
         <h3>Try the trapdoor yourself</h3>
         <p>
-          This picture models signing as a <em>closest-vector</em> task: hash the message to a target point, then use a basis to find a nearby lattice point. Place a target below and decode it with each basis. In this two-dimensional illustration the exact closest point can be enumerated, so the private and public Babai results can be compared directly. Real Falcon instead uses randomized Gaussian sampling with the completed trapdoor basis; this picture illustrates basis quality, not an exact high-dimensional Falcon solver or its full security argument.
+          This picture models signing as a <em>closest-vector</em> task: hash the message to a target point, then use a basis to find a nearby lattice point. Place a target below and round its coordinates with each basis. In this two-dimensional illustration the exact closest point can be enumerated, so the private and public Babai results can be compared directly. Real Falcon instead uses randomized Gaussian sampling with the completed trapdoor basis; this picture illustrates basis quality, not an exact high-dimensional Falcon solver or its full security argument.
         </p>
         <div id="lattice-controls">
           ${latticeControls()}
@@ -1503,7 +1502,7 @@ function bindEvents(root: HTMLElement): void {
       {
         target: '#panel-1',
         title: 'The trapdoor is a short basis',
-        body: 'A lattice is every whole-number combination of two basis vectors. This two-dimensional illustration compares Babai rounding with two bases against an exactly enumerated closest point. We just placed a target for you: the private-basis result matches that point here. Real Falcon uses randomized trapdoor sampling in much higher dimension; this picture is not an exact Falcon solver.',
+        body: 'A lattice is every whole-number combination of two basis vectors. This two-dimensional illustration compares Babai rounding with two bases against an exactly enumerated closest point. We placed a random target. Compare the squared distances to see whether round-off found a closest point. A short basis can still miss. Real Falcon uses randomized trapdoor sampling in much higher dimension; this picture is not an exact Falcon solver.',
         action: () => {
           setLatticeMode('private');
           root.querySelector<HTMLButtonElement>('#lattice-random-btn')?.click();
@@ -1511,7 +1510,7 @@ function bindEvents(root: HTMLElement): void {
       },
       {
         target: '#panel-1',
-        title: 'Same lattice, useless basis',
+        title: 'Same lattice, skewed basis',
         body: 'Now decode the same target with the public basis — long, skewed vectors that generate the exact same lattice. Babai rounding often misses in this picture. Real Falcon’s security claim is not established by extending this two-dimensional observation; its high-dimensional trapdoor sampler and stated lattice assumptions are separate.',
         action: () => setLatticeMode('public')
       },

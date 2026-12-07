@@ -1,17 +1,14 @@
 // Babai round-off playground math. Demonstrates why a short, near-orthogonal basis
-// is a trapdoor: nearest-plane rounding finds the closest lattice point with the
-// good (private) basis but usually misses with a long, skewed (public) basis —
-// even though both generate the exact same lattice.
+// is useful: rounding the coordinates of a target in a short, near-orthogonal
+// basis usually gives a closer lattice point than rounding in a skewed basis.
+// The two bases generate the same lattice.
 
 import type { Basis2D } from './ntru';
 
 export type Vec2 = { x: number; y: number };
 
-// Short, near-orthogonal "private" basis. Round-off is only exact CVP when the
-// basis is orthogonal, so orthogonality here is load-bearing: with μ = ⟨b1,b2⟩/‖b1‖²
-// ≈ −0.008, an exhaustive check of every integer target in [-140,140]² shows
-// round-off is optimal up to sub-pixel ties (worst excess 0.12), i.e. every
-// clickable target decodes to the closest lattice point with this basis.
+// The short basis is nearly orthogonal. Even this basis can miss the exact
+// closest point because coordinate round-off and Euclidean distance differ.
 export const GOOD_BASIS_2D: Basis2D = { ax: 32, ay: 4, bx: -4, by: 30 };
 
 // Same lattice, transformed by the unimodular matrix [[2,1],[1,1]] (det = 1):
@@ -42,8 +39,8 @@ export function babaiRound(basis: Basis2D, target: Vec2): { coeffs: [number, num
   };
 }
 
-export function distance(a: Vec2, b: Vec2): number {
-  return Math.hypot(a.x - b.x, a.y - b.y);
+export function squaredDistance(a: Vec2, b: Vec2): number {
+  return (a.x - b.x) ** 2 + (a.y - b.y) ** 2;
 }
 
 // Brute-force true closest lattice point (fine at this scale; the whole point of
@@ -54,7 +51,7 @@ export function closestLatticePoint(basis: Basis2D, target: Vec2, range = 8): Ve
   for (let i = -range; i <= range; i += 1) {
     for (let j = -range; j <= range; j += 1) {
       const p = { x: i * basis.ax + j * basis.bx, y: i * basis.ay + j * basis.by };
-      const dist = distance(p, target);
+      const dist = squaredDistance(p, target);
       if (dist < bestDist) {
         bestDist = dist;
         best = p;
