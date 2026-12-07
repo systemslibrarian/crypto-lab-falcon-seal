@@ -16,7 +16,6 @@ permissions:
 
 jobs:
   test-and-build:
-    if: github.event_name != 'push' || github.event.head_commit.message != 'Clarify Falcon signature encodings and timing model'
     uses: ./.github/workflows/gate.yml
 
   # Dependabot only. Depends on every gate job in this workflow, so a bump can
