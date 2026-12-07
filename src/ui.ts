@@ -291,7 +291,7 @@ function renderTimingHistogram(samples: TimingSample[]): string {
       ? `Wide spread (${min}–${max} ns, modelled — see the warning above). Timing correlates with |sample| by construction, standing in for a real sampler that short-circuits early. Against such a sampler an attacker reading these timings can recover bits of the secret distribution. Espitau et al. (CCS 2017) exploited exactly this variable-time BLISS sampler, but by branch tracing and electromagnetic analysis rather than by timing it; the statistical timing form modelled here is Groot Bruinderink et al. (CHES 2016).`
       : `Tight cluster (${min}–${max} ns, modelled — see the warning above). The synthetic timing formula is independent of the sampled value. Falcon v1.2 §3.9.3 describes timing precautions for its real integer sampler; this chart does not test them.`;
   return `
-    <div class="histo" role="img" aria-label="Per-sample timing histogram">${cols}</div>
+    <div class="histo" role="img" aria-label="Simulated timing histogram">${cols}</div>
     <p class="small-note">${verdict}</p>
   `;
 }
@@ -774,12 +774,9 @@ ${escapeHtml(state.message)}</textarea>
         <p class="warning" role="note" aria-label="Timing lab fidelity warning">
           <strong>Every nanosecond figure in this lab is computed, not measured.</strong> <code>simulateSamplerTimings</code> assigns each draw
           <code>nanos = 820 + (|sample| + 1) × 70 + jitter</code> in leaky mode and a flat <code>820 + 9 × 70 + jitter</code> in constant-time mode.
-          The attack then correlates those numbers against the very magnitudes that produced them, so it is guaranteed to succeed in leaky mode and
-          guaranteed to fail in constant-time mode. It reproduces the <em>shape</em> of the real result; it does not independently discover it.
-          The reason it is a model rather than a measurement is itself the lesson: browsers deliberately coarsen <code>performance.now()</code> to
-          microseconds or worse precisely to make this class of attack unmountable from a web page, so a real 70 ns stratum cannot be observed here
-          at all. The research notes below distinguish measured attacks from leakage simulations and are cited for what they found — not as a description of
-          what this panel just did.
+          The comparison uses the same sample magnitudes that generated the synthetic numbers. The leaky formula builds in a dependence on these
+          magnitudes and the constant-time formula omits it. The chart illustrates that difference. No sampler runtime or browser timer resolution
+          is measured, and a flat chart gives no assurance about a real implementation.
         </p>
         <p>
           With that said: Falcon's Gaussian sampler is the single component where most real-world attacks land. A non-constant-time sampler leaks the magnitude of each sampled coefficient through timing; aggregated over many signatures, this recovers bits of the secret key.
@@ -808,7 +805,7 @@ ${escapeHtml(state.message)}</textarea>
         </div>
         <h3>Now run the attack</h3>
         <p>
-          The histogram shows the leak exists. This runs the attacker's side: observe <em>only the timings</em> of many signatures, correlate them against sample magnitude, and read the secret distribution out of the timing strata. Toggle the sampler mode above and run it against both.
+          The histogram shows the synthetic timing values for the selected formula. The comparison below correlates those values with the sample magnitudes already known to the simulator. Try both modes to see how adding a magnitude-dependent term changes the model.
         </p>
         <div class="actions">
           <button id="attack-btn" class="btn alt" type="button" aria-label="Attack: observe 200 signatures and simulate a timing attack over them">Attack: observe 200 signatures</button>
@@ -1548,14 +1545,14 @@ function bindEvents(root: HTMLElement): void {
       },
       {
         target: '#panel-5',
-        title: 'Where real implementations get broken',
-        body: 'Falcon’s Gaussian sampler must be constant-time. This histogram shows per-sample timings — try both sampler modes. The leaky one’s timing strata spell out the secret distribution.',
+        title: 'Compare synthetic timing distributions',
+        body: 'This histogram shows simulated timing values. The leaky formula depends on the sampled magnitude and the constant-time formula omits that dependency.',
         action: () => root.querySelector<HTMLButtonElement>('#sample-btn')?.click()
       },
       {
         target: '#panel-5',
-        title: 'Run the actual attack',
-        body: 'This plays the attacker: observe only timings across 200 signatures and correlate. Against the leaky sampler the leakage meter climbs; against the constant-time sampler it flatlines. Both timings are computed from a formula rather than clocked — browsers coarsen performance.now() too far to measure 70 ns strata — so this shows the shape of the result, not a rediscovery of it. Espitau et al. (2017) did it to BLISS for real, on real hardware.',
+        title: 'What the timing model establishes',
+        body: 'The comparison uses synthetic timings and sample magnitudes known to the simulator. This illustrates a dependency deliberately built into the formula. Espitau et al. (2017) studied BLISS using branch tracing and electromagnetic measurements. The experiments cited in this lesson used separate implementations and equipment.',
         action: () => root.querySelector<HTMLButtonElement>('#attack-btn')?.click()
       },
       {
