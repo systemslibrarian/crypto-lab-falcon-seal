@@ -100,6 +100,11 @@ test('full demo flow in a real browser, including the WASM panel', async ({ page
 test('the measured signature separates compressed bytes from the wrapper', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('./');
+  const formatNote = page.locator('#panel-6 .small-note');
+  await expect(formatNote).toContainText('variable-length, with a maximum of 1,330 bytes');
+  await expect(formatNote).toContainText('wrapper returns 1,332 bytes');
+  await expect(formatNote).toContainText('fixed 1,280-byte padded format is a separate encoding');
+  await expect(page.getByRole('radio', { name: 'Constant-time timing model' })).toBeVisible();
   await page.locator('#message-input').fill('é🔏');
   const run = page.locator('#real-falcon-btn');
   await run.focus();

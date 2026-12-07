@@ -289,7 +289,7 @@ function renderTimingHistogram(samples: TimingSample[]): string {
   const verdict =
     state.samplerMode === 'leaky'
       ? `Wide spread (${min}–${max} ns, modelled — see the warning above). Timing correlates with |sample| by construction, standing in for a real sampler that short-circuits early. Against such a sampler an attacker reading these timings can recover bits of the secret distribution. Espitau et al. (CCS 2017) exploited exactly this variable-time BLISS sampler, but by branch tracing and electromagnetic analysis rather than by timing it; the statistical timing form modelled here is Groot Bruinderink et al. (CHES 2016).`
-      : `Tight cluster (${min}–${max} ns, modelled — see the warning above). Time is made independent of the sampled value, standing in for a fixed table walk. This is what Falcon §3.9.3 requires of its integer sampler.`;
+      : `Tight cluster (${min}–${max} ns, modelled — see the warning above). The synthetic timing formula is independent of the sampled value. Falcon v1.2 §3.9.3 describes timing precautions for its real integer sampler; this chart does not test them.`;
   return `
     <div class="histo" role="img" aria-label="Per-sample timing histogram">${cols}</div>
     <p class="small-note">${verdict}</p>
@@ -591,7 +591,7 @@ export function renderApp(root: HTMLElement): void {
         </p>
         <h3>Try the trapdoor yourself</h3>
         <p>
-          This picture models signing as a <em>closest-vector</em> task: hash the message to a target point, then use a basis to find a nearby lattice point. Place a target below and round its coordinates with each basis. In this two-dimensional illustration the exact closest point can be enumerated, so the private and public Babai results can be compared directly. Real Falcon instead uses randomized Gaussian sampling with the completed trapdoor basis; this picture illustrates basis quality, not an exact high-dimensional Falcon solver or its full security argument.
+          This picture models signing as a <em>closest-vector</em> task: hash the message to a target point, then use a basis to find a nearby lattice point. Place a target below and round its coordinates with each basis. In this two-dimensional illustration the exact closest point can be enumerated, so the private and public Babai results can be compared directly. Real Falcon instead uses randomized Gaussian sampling with the completed trapdoor basis; this picture illustrates basis quality. Its exact two-dimensional result is not a proof of exact high-dimensional nearest-point solving or of Falcon’s security.
         </p>
         <div id="lattice-controls">
           ${latticeControls()}
@@ -793,7 +793,7 @@ ${escapeHtml(state.message)}</textarea>
           <legend>Simulated sampler</legend>
           <label class="paramset-opt">
             <input type="radio" name="sampler-mode" value="constant-time" ${state.samplerMode === 'constant-time' ? 'checked' : ''} />
-            <span>Constant-time (Falcon §3.9.3 compliant)</span>
+            <span>Constant-time timing model</span>
           </label>
           <label class="paramset-opt">
             <input type="radio" name="sampler-mode" value="leaky" ${state.samplerMode === 'leaky' ? 'checked' : ''} />
@@ -853,9 +853,11 @@ ${escapeHtml(state.message)}</textarea>
         </div>
         <div id="real-falcon-info" class="output" aria-live="polite"></div>
         <p class="small-note">
-          The result reports the <em>compressed signature</em> and the <em>wrapper buffer</em> separately.
-          The two-byte prefix records how many following bytes belong to the signature. The rest of the buffer is unused.
-          Falcon-1024's fixed 1,280-byte padded format is a separate encoding (specification v1.2, Table 3.3 and §3.11.3).
+          PQClean's compressed Falcon-1024 signature is variable-length, with a maximum of 1,330 bytes in this build.
+          The WebAssembly wrapper returns 1,332 bytes: a two-byte length prefix plus room for up to 1,330 compressed signature bytes.
+          The prefix identifies the bytes that belong to the measured signature. Remaining space in the buffer is unused.
+          Falcon-1024's fixed 1,280-byte padded format is a separate encoding
+          (<a href="https://falcon-sign.info/falcon.pdf#page=51" target="_blank" rel="noreferrer">Falcon specification v1.2, §3.11.3 and Table 3.3</a>).
         </p>
       </section>
 

@@ -175,9 +175,11 @@ describe('UI smoke test (jsdom)', () => {
        1,330 is PQClean's CRYPTO_BYTES, the maximum of the VARIABLE-length
        compressed encoding. The page had the two the wrong way round. */
     expect(FALCON_1024.publishedSignatureBytes).toBe(1280);
-    expect(html).toContain('padded</em> format is a fixed 1,280 B');
-    expect(html).toContain('the <em>maximum</em> length that encoding can reach, not a padded format');
-    expect(html).not.toContain('fixed-size <em>padded</em> signature format');
+    const formatNote = document.querySelector('#panel-6 .small-note')?.textContent;
+    expect(formatNote).toContain('fixed 1,280-byte padded format is a separate encoding');
+    expect(formatNote).toContain('variable-length, with a maximum of 1,330 bytes');
+    expect(formatNote).toContain('wrapper returns 1,332 bytes');
+    expect(formatNote).toContain('two-byte length prefix');
     expect(html).not.toContain('averages \u22481,280 B');
 
     /* HashToPoint (spec v1.2 section 3.7, Algorithm 3) outputs a polynomial
