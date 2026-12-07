@@ -1,6 +1,42 @@
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
+test('quiz and tour treat finite toy results as classroom evidence', async ({ page }) => {
+  await page.goto('./');
+  const quiz = page.locator('[data-quiz-id="q3"]');
+  await quiz.locator('button[data-correct="true"]').press('Enter');
+  const feedback = quiz.locator('[data-quiz-feedback]');
+  await expect(feedback).toContainText('finite trials establish the displayed outcomes for those samples');
+  await expect(feedback).toContainText('A security claim requires a separate argument');
+
+  // Read the tour without executing its automatic demonstrations.
+  await page.evaluate(() => {
+    document.addEventListener('click', event => {
+      if (!event.isTrusted && (event.target as Element).closest('button')) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+      }
+    }, { capture: true });
+    document.addEventListener('submit', event => {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }, { capture: true });
+  });
+  await page.locator('#tour-btn').press('Enter');
+  const tour = page.getByRole('dialog', { name: 'Guided tour' });
+  const next = tour.locator('[data-tour="next"]');
+  const heading = tour.getByRole('heading');
+  for (let step = 0; step < 12 && await heading.textContent() !== 'What the public-only trial shows'; step++) {
+    await next.press('Enter');
+  }
+  await expect(heading).toHaveText('What the public-only trial shows');
+  await expect(tour).toContainText('separate acceptance conditions');
+  await expect(tour).toContainText('sampled public-only attempts in this toy configuration');
+  const { violations } = await new AxeBuilder({ page }).include('[role=dialog]')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(violations).toEqual([]);
+});
+
 test('timing model labels synthetic values in the lesson and guided tour', async ({ page }) => {
   await page.goto('./');
   const panel = page.locator('#panel-5');

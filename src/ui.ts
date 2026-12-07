@@ -446,7 +446,7 @@ const quizzes: Record<string, Quiz> = {
       { text: 'The hash function used to bind the message.' }
     ],
     explanation:
-      'The private key is the short basis (f, g), extended by keygen to the full basis (f, g, F, G). Without it, sampling a short vector that also solves the challenge equation s₁ + s₂·h = c is infeasible — that asymmetry is what makes signing hard for everyone except the key holder. Note the qualifier: sampling a short vector on its own is easy. The signing path in Panel 3 does not implement the trapdoor at all — it never reads (f, g) — which is why the “Forge like a pro” button there succeeds. Panel 7 does implement it, at n = 8: it solves f·G − g·F = q for the completion and signs against the full basis, and the same forgery fails there.'
+      'The private key supplies the short basis, which lets a signer efficiently sample a short solution to the challenge equation s₁ + s₂·h = c. Falcon relies on the assumed difficulty of finding such solutions from the public information at its intended parameters. Panel 3 illustrates a length check. Panel 7 shows how a completed basis is used for signing and verifies the equation and the norm bound at toy scale.'
   },
   q3: {
     id: 'q3',
@@ -455,14 +455,14 @@ const quizzes: Record<string, Quiz> = {
     options: [
       { text: 'Nothing — real Falcon has no norm check either.' },
       {
-        text: 'A norm bound is an unforgeability witness only when the short vector must also solve a fixed equation the challenge pins down. Real Falcon demands s₁ + s₂·h = c and then asks for a short solution; this demo never ties s to c, so shortness on its own is free.',
+        text: 'A norm bound checks length. Falcon also checks that the short vector solves the equation fixed by the message challenge.',
         correct: true
       },
       { text: 'The forger must have recovered the private key (f, g) from the public key h.' },
       { text: 'The demo’s Gaussian sampler is miscalibrated and produces vectors that are too long.' }
     ],
     explanation:
-      'Sampling a short Gaussian vector is easy — anyone can do it, which is what the forge button does. What is hard is sampling a short vector that also satisfies s₁ + s₂·h = c for a challenge you do not control, and only the trapdoor basis makes that possible. Panel 3 never enforces that equation during signing, so its norm check is a shortness test rather than an unforgeability witness. An earlier version of this quiz marked “only a holder of the short basis can produce a short s” as the right answer, which the forge button on this very panel disproves — for Panel 3. Panel 7 enforces the equation and the bound together at n = 8, and there the same claim is true and measured.'
+      'Falcon verification checks both the challenge equation s₁ + s₂·h = c and the norm bound. The trapdoor gives the signer an efficient way to sample short solutions. Panel 7 illustrates these checks at n = 8. Its finite trials establish the displayed outcomes for those samples. A security claim requires a separate argument about the scheme and its parameters.'
   },
   q4: {
     id: 'q4',
@@ -1528,7 +1528,7 @@ function bindEvents(root: HTMLElement): void {
       {
         target: '#panel-3',
         title: 'Verify: two checks, both required',
-        body: 'The verifier recomputes the challenge from the message and checks (1) the digest of h·s − c matches and (2) ‖s‖² is under the bound. In real Falcon the norm check is the unforgeability witness, because there it applies to a solution of the pinned equation s₁ + s₂·h = c. Here it applies to a freely-chosen s, so it proves shortness and nothing more — two steps from now you will forge a signature that passes both.',
+        body: 'The verifier recomputes the challenge from the message and checks (1) the digest of h·s − c matches and (2) ‖s‖² is under the bound. Falcon verifies a short solution to the fixed equation s₁ + s₂·h = c. Here the norm check establishes only the length of the vector.',
         action: () => root.querySelector<HTMLButtonElement>('#verify-btn')?.click()
       },
       {
@@ -1540,7 +1540,7 @@ function bindEvents(root: HTMLElement): void {
       {
         target: '#panel-3',
         title: 'Why forgery fails (and where this demo cheats)',
-        body: 'A forger just tried: they picked a random s and computed the hash digest honestly. The recompute check passed — and the norm check failed by an order of magnitude. In real Falcon, shortness is the thing only the trapdoor buys you. After the tour, press “Forge like a pro” to find the one attack this toy scheme cannot stop — and read why the real verification equation can.',
+        body: 'Compare the digest and norm verdicts for the sample shown here. Falcon’s trapdoor helps its signer efficiently find a short vector satisfying the challenge equation. The security of that construction depends on its assumptions and parameters.',
         action: () => root.querySelector<HTMLButtonElement>('#forge-btn')?.click()
       },
       {
@@ -1569,8 +1569,8 @@ function bindEvents(root: HTMLElement): void {
       },
       {
         target: '#panel-7',
-        title: 'The forgery Panel 3 could not stop, stopped',
-        body: 'A forger holding only the public key just satisfied the verification equation — anyone can, by picking s₂ and solving for s₁. But the shortest of its 200 attempts is still orders of magnitude over the norm bound, so the verifier rejects it. Equation and shortness together are the unforgeability witness, and only the trapdoor delivers both.',
+        title: 'What the public-only trial shows',
+        body: 'Read the two verdicts separately. The equation and norm bound are separate acceptance conditions. The result describes the sampled public-only attempts in this toy configuration. A claim of unforgeability requires separate evidence about the full scheme and its parameters.',
         action: () => root.querySelector<HTMLButtonElement>('#td-forge')?.click()
       },
       {
