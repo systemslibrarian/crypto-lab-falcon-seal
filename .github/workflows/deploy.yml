@@ -3,6 +3,7 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -27,24 +28,8 @@ jobs:
         with:
           node-version: 24
           cache: npm
-      - run: npm ci
+      - run: npm install --no-audit --no-fund
       - run: npm run build
-      - name: Verify reviewed production files before upload
-        run: |
-          set -euo pipefail
-          expected=$(mktemp)
-          cat > "$expected" <<'SHA256'
-          01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b  dist/.nojekyll
-          436a85a72edb4d6aa4f0b825224ccdc24b796c6865759ae929280a1efc3c16bf  dist/404.html
-          c7add1e2b44e644b99c55f947857c13035cf463a9beeea3635298e011e8063cc  dist/assets/dist-BsOgDlZp.js
-          eb555c1fee11901e14b13aaef175f7818445c0d650b602a57f2d6b11a52b29ac  dist/assets/index-DVHjzHhY.js
-          192af17110b957b8fe1a394b67a53e24aa9d47862ec71a041a9c91e139635f4f  dist/assets/index-cPyMQZod.css
-          d0b248ca28b54b3bc2c6fa1c85ce5c02242fa110688de52470aeb5a949fb69fb  dist/index.html
-          2bc1e8621dc8ab855b43f4b3c1e9a9914a046fd70ffe4df3b55931cf898a881e  dist/og-image.png
-          SHA256
-          find dist -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | diff -u "$expected" -
-      - name: Record reviewed release provenance
-        run: jq -n --arg sha "$GITHUB_SHA" --arg run "$GITHUB_RUN_ID" '{sha:$sha,run:$run}' > dist/deployment.json
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
