@@ -325,8 +325,7 @@ function renderChallengeStrip(): string {
   `;
 }
 
-function renderAttempts(): string {
-  const result = state.signResult;
+function renderAttempts(result = state.signResult): string {
   if (!result) return '';
   const bound = result.rejectionBound;
   const rows = result.attempts
@@ -910,9 +909,9 @@ function updateVisceralSize(): void {
   if (host) host.innerHTML = renderVisceralSize();
 }
 
-function updateAttempts(): void {
+function updateAttempts(result = state.signResult): void {
   const host = document.getElementById('attempts-info');
-  if (host) host.innerHTML = renderAttempts();
+  if (host) host.innerHTML = renderAttempts(result);
 }
 
 function updateChallenge(): void {
@@ -1075,7 +1074,7 @@ function bindEvents(root: HTMLElement): void {
     state.keyPair = null;
     clearSignature();
     keygenBtn.disabled = true;
-    setStatus('key-info', `Generating ${state.parameterSetName} keypair (real NTRU inversion via NTT)…`);
+    setStatus('key-info', `Generating ${state.parameterSetName} keypair (real NTRU inversion via NTT)…`, 'warn');
     try {
       const t0 = performance.now();
       const pair = await generateFalconKeyPair(currentSet());
@@ -1105,6 +1104,10 @@ function bindEvents(root: HTMLElement): void {
       updateAttempts();
       updateChallenge();
       updateVerify();
+    } catch {
+      if (revision === keyRevision) {
+        setStatus('key-info', 'Key generation could not finish. Try generating a keypair again.', 'bad');
+      }
     } finally {
       keygenBtn.disabled = false;
     }
@@ -1127,10 +1130,15 @@ function bindEvents(root: HTMLElement): void {
     const key = state.keyPair;
     state.message = message;
     clearSignature();
-    setStatus('sign-info', `Signing with illustrative ${state.parameterSetName} flow…`);
+    setStatus('sign-info', `Signing with illustrative ${state.parameterSetName} flow…`, 'warn');
     try {
       const result = await signFalconIllustrative(message, key);
       if (revision !== messageRevision || key !== state.keyPair) return;
+      if (result.finalSquaredNorm > result.rejectionBound) {
+        updateAttempts(result);
+        setStatus('sign-info', `No candidate met the classroom norm bound in ${result.attempts.length} attempts. No signature was issued. Try signing again.`, 'warn');
+        return;
+      }
       state.signedMessage = message;
       state.signResult = result;
       state.verifyResult = null;
@@ -1143,6 +1151,10 @@ function bindEvents(root: HTMLElement): void {
       updateChallenge();
       updateLatticeViz();
       updateVerify();
+    } catch {
+      if (revision === messageRevision && key === state.keyPair) {
+        setStatus('sign-info', 'Signing could not finish. No signature was issued. Try signing again.', 'bad');
+      }
     } finally {
       if (signBtn) signBtn.disabled = false;
     }
