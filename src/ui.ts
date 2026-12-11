@@ -998,6 +998,7 @@ function updateQuizScore(): void {
 function bindEvents(root: HTMLElement): void {
   const keygenBtn = root.querySelector<HTMLButtonElement>('#keygen-btn');
   const signForm = root.querySelector<HTMLFormElement>('#sign-form');
+  const signBtn = root.querySelector<HTMLButtonElement>('#sign-btn');
   const verifyBtn = root.querySelector<HTMLButtonElement>('#verify-btn');
   const tamperBtn = root.querySelector<HTMLButtonElement>('#tamper-btn');
   const copyBtn = root.querySelector<HTMLButtonElement>('#copy-btn');
@@ -1115,6 +1116,7 @@ function bindEvents(root: HTMLElement): void {
 
   signForm?.addEventListener('submit', async (event) => {
     event.preventDefault();
+    if (!signBtn || signBtn.getAttribute('aria-busy') === 'true') return;
     if (!state.keyPair) {
       setStatus('verify-info', 'Generate a keypair first.', 'warn');
       return;
@@ -1124,8 +1126,8 @@ function bindEvents(root: HTMLElement): void {
       setStatus('verify-info', 'Message cannot be empty.', 'bad');
       return;
     }
-    const signBtn = root.querySelector<HTMLButtonElement>('#sign-btn');
-    if (signBtn) signBtn.disabled = true;
+    signBtn.setAttribute('aria-busy', 'true');
+    signBtn.setAttribute('aria-disabled', 'true');
     const revision = messageRevision;
     const key = state.keyPair;
     state.message = message;
@@ -1156,7 +1158,8 @@ function bindEvents(root: HTMLElement): void {
         setStatus('sign-info', 'Signing could not finish. No signature was issued. Try signing again.', 'bad');
       }
     } finally {
-      if (signBtn) signBtn.disabled = false;
+      signBtn.removeAttribute('aria-busy');
+      signBtn.removeAttribute('aria-disabled');
     }
   });
 

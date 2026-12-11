@@ -199,6 +199,10 @@ h2 {
   font-weight: 700;
 }
 
+.btn[aria-busy="true"] {
+  cursor: progress;
+}
+
 .btn.alt {
   background-color: transparent;
   color: var(--text);

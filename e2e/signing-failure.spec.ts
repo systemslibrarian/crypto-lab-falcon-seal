@@ -84,3 +84,48 @@ test('temporary signing and key-generation failures announce a retry', async ({ 
   await expect(page.locator('#key-info')).toContainText('keypair ready');
   expect(errors).toEqual([]);
 });
+
+test('keyboard signing keeps focus and rejects a second submit while pending', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 850 });
+  await page.goto('.');
+  await page.locator('#keygen-btn').press('Enter');
+  await expect(page.locator('#key-info')).toContainText('keypair ready');
+
+  await page.evaluate(() => {
+    const digest = crypto.subtle.digest.bind(crypto.subtle);
+    crypto.subtle.digest = async (algorithm, data) => {
+      const calls = Number(document.body.dataset.signingDigestCalls ?? 0) + 1;
+      document.body.dataset.signingDigestCalls = String(calls);
+      if (calls === 1) {
+        await new Promise<void>((resolve) => {
+          document.addEventListener('finish-signing-digest', () => resolve(), { once: true });
+        });
+        throw new Error('Classroom signer unavailable');
+      }
+      return digest(algorithm, data);
+    };
+  });
+  const sign = page.locator('#sign-btn');
+  const status = page.locator('#sign-info');
+  await sign.press('Enter');
+  await expect(page.locator('body')).toHaveAttribute('data-signing-digest-calls', '1');
+  await expect(status).toContainText('Signing with illustrative Falcon');
+  await expect(sign).toBeFocused();
+  await expect(sign).toHaveAttribute('aria-busy', 'true');
+  await page.keyboard.press('Space');
+  await page.locator('#sign-form').evaluate(form => (form as HTMLFormElement).requestSubmit());
+  await expect(page.locator('body')).toHaveAttribute('data-signing-digest-calls', '1');
+  await expect(page.locator('#verify-info')).toBeEmpty();
+  await page.evaluate(() => document.dispatchEvent(new Event('finish-signing-digest')));
+  await expect(status).toContainText('No signature was issued. Try signing again.');
+  await expect(sign).toBeFocused();
+  await expect(sign).toBeEnabled();
+  await page.keyboard.press('Enter');
+  await expect(status).toContainText('published sig size');
+  await expect(sign).toBeFocused();
+  await page.locator('#verify-btn').press('Enter');
+  await expect(page.locator('#verify-info')).toContainText('Verified');
+  const scan = await new AxeBuilder({ page }).include('#sign-form')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+});
