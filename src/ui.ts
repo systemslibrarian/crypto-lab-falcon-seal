@@ -576,8 +576,12 @@ export function renderApp(root: HTMLElement): void {
 
       <section class="panel" id="panel-1" aria-labelledby="p1-title">
         <h2 id="p1-title">Panel 1 — NTRU Lattice Primer</h2>
-        <p>
-          Falcon works in polynomial rings of the form <strong>Z[x]/(x<sup>n</sup>&nbsp;+&nbsp;1)</strong>, where n = 512 or 1024. The underlying hard problem is finding short vectors in high-dimensional lattices (SVP/CVP).
+        <p id="lattice-signing-scope">
+          Falcon works in polynomial rings of the form <strong>Z[x]/(x<sup>n</sup>&nbsp;+&nbsp;1)</strong>, where n = 512 or 1024.
+          The signer samples a short vector that satisfies the relation set by the message hash.
+          The two-dimensional exercise compares distances to a target to illustrate the geometry.
+          The proof note below describes the separate security assumptions.
+          <a href="https://falcon-sign.info/falcon.pdf#page=13">Falcon specification, §2.4</a>.
         </p>
         <p>
           <strong>Lattice basis and short vectors:</strong> an NTRU lattice encodes a secret short polynomial pair (f, g) such that <code>h = g · f⁻¹ mod (q, x<sup>n</sup>+1)</code>. The public key h looks random, but the short basis is a trapdoor that enables efficient signing.

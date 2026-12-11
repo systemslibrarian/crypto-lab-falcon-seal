@@ -4,6 +4,9 @@ test('coordinate rounding distinguishes a near miss from an exact distance tie',
   await page.goto('./');
   const grid = page.locator('#lattice-svg');
   await expect(grid).toBeVisible();
+  const primer = page.locator('#lattice-signing-scope');
+  await expect(primer).toContainText('samples a short vector that satisfies the relation set by the message hash');
+  await expect(primer).toContainText('two-dimensional exercise compares distances to a target');
   const place = async (x: number, y: number) => {
     const box = (await grid.boundingBox())!;
     await grid.dispatchEvent('pointerdown', {
