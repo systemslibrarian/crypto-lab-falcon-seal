@@ -28,35 +28,12 @@ import {
   type TrapdoorVerifyResult
 } from './trapdoor';
 
-type PanelState = {
-  key: TrapdoorKeyPair | null;
+type Comparison = {
   full: TrapdoorSignResult | null;
   fullVerify: TrapdoorVerifyResult | null;
   half: TrapdoorSignResult | null;
   forged: ForgeResult | null;
-  damagedVerify: TrapdoorVerifyResult | null;
-  damagedSigned: boolean;
-  /**
-   * The message the rows currently in the comparison table were produced from.
-   *
-   * The table's caption says "same public key, same message, same verifier", but each button
-   * read the message box live at click time. Sign with the full basis, edit the message in
-   * Panel 3, then press Forge, and the caption asserted a shared message across two rows that
-   * never had one. Rows now belong to a captured message, and a different one starts a fresh
-   * comparison instead of joining the old table.
-   */
-  experimentMessage: string | null;
-};
-
-const state: PanelState = {
-  key: null,
-  full: null,
-  fullVerify: null,
-  half: null,
-  forged: null,
-  damagedVerify: null,
-  damagedSigned: false,
-  experimentMessage: null
+  message: string | null;
 };
 
 const fmt = (v: bigint | number): string => v.toLocaleString('en-US');
@@ -191,7 +168,7 @@ function verifyHtml(v: TrapdoorVerifyResult, label: string): string {
     </div>`;
 }
 
-function comparisonHtml(): string {
+function comparisonHtml(state: Comparison): string {
   const rows: Array<[string, string, string]> = [];
   if (state.full?.signature) {
     rows.push([
@@ -256,7 +233,7 @@ function comparisonHtml(): string {
       worth.</p>`;
   }
 
-  const message = state.experimentMessage;
+  const message = state.message;
   const caption =
     message === null
       ? 'Same public key, same verifier — three signers, measured'
@@ -272,29 +249,6 @@ function comparisonHtml(): string {
     </div>${reading}`;
 }
 
-/**
- * Capture the message these rows belong to. A different message means the rows no longer
- * share one, so the earlier ones are dropped rather than left under a caption that says
- * they do.
- */
-function beginComparisonAction(message: string): void {
-  if (state.experimentMessage !== null && state.experimentMessage !== message) {
-    state.full = null;
-    state.fullVerify = null;
-    state.half = null;
-    state.forged = null;
-  }
-  state.experimentMessage = message;
-}
-
-function setHtml(id: string, html: string, tone: 'ok' | 'warn' | 'bad' | null): void {
-  const host = document.getElementById(id);
-  if (!host) return;
-  host.classList.remove('ok', 'warn', 'bad');
-  if (tone) host.classList.add(tone);
-  host.innerHTML = html;
-}
-
 export function wireTrapdoorPanel(root: HTMLElement, getMessage: () => string): void {
   const keygenBtn = root.querySelector<HTMLButtonElement>('#td-keygen');
   const signBtn = root.querySelector<HTMLButtonElement>('#td-sign');
@@ -303,46 +257,80 @@ export function wireTrapdoorPanel(root: HTMLElement, getMessage: () => string): 
   const damageBtn = root.querySelector<HTMLButtonElement>('#td-damage');
   if (!keygenBtn || !signBtn || !halfBtn || !forgeBtn || !damageBtn) return;
 
-  const enableAfterKey = () => {
-    signBtn.disabled = false;
-    halfBtn.disabled = false;
-    forgeBtn.disabled = false;
-    damageBtn.disabled = false;
-  };
+  const keyOutput = root.querySelector<HTMLElement>('#td-key');
+  const signOutput = root.querySelector<HTMLElement>('#td-sign-out');
+  const compareOutput = root.querySelector<HTMLElement>('#td-compare');
+  let key: TrapdoorKeyPair | null = null;
+  let revision = 0;
+  const state: Comparison = { full: null, fullVerify: null, half: null, forged: null, message: null };
 
-  const refreshComparison = () => setHtml('td-compare', comparisonHtml(), null);
+  function setHtml(host: HTMLElement | null, html: string, tone: 'ok' | 'warn' | 'bad' | null): void {
+    if (!host) return;
+    host.classList.remove('ok', 'warn', 'bad');
+    if (tone) host.classList.add(tone);
+    host.innerHTML = html;
+  }
 
-  keygenBtn.addEventListener('click', () => {
+  const refreshComparison = () => setHtml(compareOutput, comparisonHtml(state), null);
+  const clearEvidence = () => {
+    revision++;
     state.full = null;
     state.fullVerify = null;
     state.half = null;
     state.forged = null;
-    state.damagedVerify = null;
-    state.damagedSigned = false;
-    state.experimentMessage = null;
-    setHtml('td-sign-out', '', null);
-    setHtml('td-compare', '', null);
+    state.message = null;
+    setHtml(signOutput, '', null);
+    refreshComparison();
+  };
+
+  root.querySelector('#message-input')?.addEventListener('input', clearEvidence);
+
+  keygenBtn.addEventListener('click', () => {
+    clearEvidence();
+    key = null;
+    const controls = [signBtn, halfBtn, forgeBtn, damageBtn];
+    controls.forEach((button) => { button.disabled = true; });
     try {
-      state.key = generateTrapdoorKey();
+      key = generateTrapdoorKey();
     } catch (err) {
-      setHtml('td-key', `<p>Key generation failed: ${err instanceof Error ? err.message : 'unknown error'}</p>`, 'bad');
+      const message = err instanceof Error ? err.message : 'unknown error';
+      setHtml(keyOutput, `<p>Key generation failed: ${esc(message)}</p>`, 'bad');
       return;
     }
-    setHtml('td-key', keyHtml(state.key), state.key.equationHolds ? 'ok' : 'bad');
-    enableAfterKey();
+    setHtml(keyOutput, keyHtml(key), key.equationHolds ? 'ok' : 'bad');
+    controls.forEach((button) => { button.disabled = false; });
   });
 
-  signBtn.addEventListener('click', async () => {
-    if (!state.key) return;
-    const message = getMessage();
-    beginComparisonAction(message);
-    state.full = await signWithTrapdoor(state.key, message, trapdoorBasis(state.key));
-    state.fullVerify = state.full.signature
-      ? await verifyTrapdoor(state.key.h, message, state.full.signature)
-      : null;
-    const sig = state.full.signature;
+  function bindAction(
+    button: HTMLButtonElement,
+    run: (key: TrapdoorKeyPair, message: string, isCurrent: () => boolean) => Promise<void>
+  ): void {
+    button.addEventListener('click', async () => {
+      if (!key) return;
+      const message = getMessage();
+      if (state.message !== message) clearEvidence();
+      state.message = message;
+      const started = ++revision;
+      const isCurrent = () => revision === started && button.isConnected;
+      setHtml(signOutput, '<p>Running the check for the current message…</p>', null);
+      try {
+        await run(key, message, isCurrent);
+      } catch {
+        if (isCurrent()) setHtml(signOutput, '<p>The check could not finish. Try again.</p>', 'bad');
+      }
+    });
+  }
+
+  bindAction(signBtn, async (key, message, isCurrent) => {
+    const signed = await signWithTrapdoor(key, message, trapdoorBasis(key));
+    if (!isCurrent()) return;
+    const sig = signed.signature;
+    const verified = sig ? await verifyTrapdoor(key.h, message, sig) : null;
+    if (!isCurrent()) return;
+    state.full = signed;
+    state.fullVerify = verified;
     setHtml(
-      'td-sign-out',
+      signOutput,
       `${attemptsHtml(state.full, `Signing “${message}” with all ${state.full.basisRows} basis rows`)}
        ${
          sig
@@ -362,13 +350,12 @@ export function wireTrapdoorPanel(root: HTMLElement, getMessage: () => string): 
     refreshComparison();
   });
 
-  halfBtn.addEventListener('click', async () => {
-    if (!state.key) return;
-    const message = getMessage();
-    beginComparisonAction(message);
-    state.half = await signWithTrapdoor(state.key, message, strippedBasis(state.key));
+  bindAction(halfBtn, async (key, message, isCurrent) => {
+    const signed = await signWithTrapdoor(key, message, strippedBasis(key));
+    if (!isCurrent()) return;
+    state.half = signed;
     setHtml(
-      'td-sign-out',
+      signOutput,
       `<p><strong>Signing against an incomplete rank-${TOY_N} basis.</strong> Only the rotations of (g, −f) are
         supplied; the ${TOY_N} rows that (F, G) contributed are withheld, so the basis spans a
         ${state.half.basisRows}-dimensional sublattice of a ${2 * TOY_N}-dimensional one. Round-off still lands in the right coset — the
@@ -387,14 +374,14 @@ export function wireTrapdoorPanel(root: HTMLElement, getMessage: () => string): 
     refreshComparison();
   });
 
-  forgeBtn.addEventListener('click', async () => {
-    if (!state.key) return;
-    const message = getMessage();
-    beginComparisonAction(message);
-    state.forged = await forgeWithoutTrapdoor(state.key.h, message, TOY_N, TOY_Q, 200);
-    const v = await verifyTrapdoor(state.key.h, message, state.forged.signature);
+  bindAction(forgeBtn, async (key, message, isCurrent) => {
+    const forged = await forgeWithoutTrapdoor(key.h, message, TOY_N, TOY_Q, 200);
+    if (!isCurrent()) return;
+    const v = await verifyTrapdoor(key.h, message, forged.signature);
+    if (!isCurrent()) return;
+    state.forged = forged;
     setHtml(
-      'td-sign-out',
+      signOutput,
       `<p><strong>Forging with h alone.</strong> Anyone can satisfy the verification <em>equation</em>: pick s₂ freely,
         then set s₁ = c − s₂·h (mod q). The forger below did that ${state.forged.tries} times and kept the shortest
         result. Note which check catches it.</p>
@@ -408,18 +395,15 @@ export function wireTrapdoorPanel(root: HTMLElement, getMessage: () => string): 
     refreshComparison();
   });
 
-  damageBtn.addEventListener('click', async () => {
-    if (!state.key) return;
-    const message = getMessage();
-    const damaged = damageTrapdoor(state.key, 3, 7n);
+  bindAction(damageBtn, async (key, message, isCurrent) => {
+    const damaged = damageTrapdoor(key, 3, 7n);
     const signed = await signWithTrapdoor(damaged, message, trapdoorBasis(damaged));
-    state.damagedSigned = signed.signature !== null;
-    state.damagedVerify = signed.signature
-      ? await verifyTrapdoor(state.key.h, message, signed.signature)
-      : null;
+    if (!isCurrent()) return;
+    const verified = signed.signature ? await verifyTrapdoor(key.h, message, signed.signature) : null;
+    if (!isCurrent()) return;
     const lhs = damaged.equationLhs;
     setHtml(
-      'td-sign-out',
+      signOutput,
       `<p><strong>One coefficient of F changed (F[3] += 7), nothing else touched.</strong> This is the check that the
         private key is load-bearing: if signing ignored it, the signature would be unaffected.</p>
        <p>f·G − g·F is now <code class="mono">${poly(lhs)}</code>, which ${
@@ -428,23 +412,23 @@ export function wireTrapdoorPanel(root: HTMLElement, getMessage: () => string): 
        ${
          signed.signature
            ? `${attemptsHtml(signed, 'Signing with the damaged trapdoor')}
-              ${state.damagedVerify ? verifyHtml(state.damagedVerify, 'Verification against the UNDAMAGED public key') : ''}`
+              ${verified ? verifyHtml(verified, 'Verification against the UNDAMAGED public key') : ''}`
            : `<p>No attempt cleared the bound with the damaged basis (best ‖s‖² = ${fmt(
                signed.bestNormSq ?? 0n
              )}), so there is nothing to present to the verifier.</p>`
        }
        <p>${
-         state.damagedVerify && !state.damagedVerify.overall
+         verified && !verified.overall
            ? `✅ <strong>Rejected</strong>${
-               state.damagedVerify.equationOk
+               verified.equationOk
                  ? ' on the norm check.'
-                 : ` — the equation failed on ${state.damagedVerify.mismatches} of ${TOY_N} coefficients.`
+                 : ` — the equation failed on ${verified.mismatches} of ${TOY_N} coefficients.`
              } Change seven in one coefficient of the private key and the signature stops verifying. That is what it means for signing to depend on the key.`
-           : state.damagedVerify
+           : verified
              ? '⚠️ The damaged key still produced a verifying signature, which would be a defect in this exhibit.'
              : '✅ The damaged key could not even produce a candidate signature.'
        }</p>`,
-      state.damagedVerify?.overall ? 'warn' : 'bad'
+      verified?.overall ? 'warn' : 'bad'
     );
   });
 }

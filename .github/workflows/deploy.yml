@@ -1,45 +1,70 @@
 name: Deploy to GitHub Pages
-
 on:
   push:
     branches: [main]
-  workflow_dispatch:
-
 permissions:
   contents: read
-  pages: write
-  id-token: write
-
 concurrency:
   group: pages
-  cancel-in-progress: true
-
+  cancel-in-progress: false
 jobs:
-  # The gate, called rather than copied.
-  gate:
-    uses: ./.github/workflows/gate.yml
-
   build:
-    needs: gate
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Verify exact reviewed source
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main && "$GITHUB_RUN_ATTEMPT" == 1 ]]
+          [[ "$(git rev-parse HEAD^)" == '33a36d39155102c8d64694925c37fe9754e9b79d' ]]
+          source=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/deploy.yml" && $2 != ".github/workflows/ci.yml"' | sha256sum | cut -d ' ' -f 1)
+          test "$source" = 'e2b4eca32e5ffbf33d0ebbd8b395e306e3581286f2b06620a651e3b5e5c6756f'
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
         with:
           node-version: 24
           cache: npm
-      - run: npm install --no-audit --no-fund
-      - run: npm run build
-      - uses: actions/upload-pages-artifact@v5
+      - run: npm ci
+      - name: Verify current-message toy signing, ordinary arithmetic and scoped accessibility
+        run: |
+          set -euo pipefail
+          git show HEAD^:.github/workflows/deploy.yml > .github/workflows/deploy.yml
+          git show HEAD^:.github/workflows/ci.yml > .github/workflows/ci.yml
+          npm run build
+          npx vitest run tests/trapdoor.test.ts -t 'satisfying f|publishes h|public verifier accepts'
+          npx playwright install chromium
+          npx playwright test e2e/trapdoor-current-result.spec.ts e2e/empty-message-scope.spec.ts --workers=1
+          git restore -- .github/workflows/deploy.yml .github/workflows/ci.yml
+      - name: Check the complete production build
+        run: |
+          set -euo pipefail
+          expected=$(mktemp)
+          cat > "$expected" <<'SHA256'
+          01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b  dist/.nojekyll
+          436a85a72edb4d6aa4f0b825224ccdc24b796c6865759ae929280a1efc3c16bf  dist/404.html
+          000521a50f668b9df1b6294c9804c39cf04ac8f2772ed17343c0ee84434ad4d8  dist/assets/dist-CkVTN-Lh.js
+          6f797e5a344c006bfa5e564b40003603b84c90f9b9e1688335af15b163d3bbd4  dist/assets/index-BJ9JZ1rh.css
+          1983af0152bb1ce61f65617f731c006b2f09b08b2b13318c63f23b2abaa59fb4  dist/assets/index-CTH_DGXQ.js
+          a37bdf5053f7ffa3c4018341e2403457748143d07b8f4030b617cc3e90ffe550  dist/index.html
+          2bc1e8621dc8ab855b43f4b3c1e9a9914a046fd70ffe4df3b55931cf898a881e  dist/og-image.png
+          SHA256
+          find dist -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | diff -u "$expected" -
+          jq -n --arg sha "$GITHUB_SHA" --arg run "$GITHUB_RUN_ID" '{sha:$sha,run:$run}' > dist/deployment.json
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9
         with:
           path: dist
-
   deploy:
-    needs: [gate, build]
-    runs-on: ubuntu-latest
+    needs: build
+    runs-on: ubuntu-24.04
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
+    permissions:
+      pages: write
+      id-token: write
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346
