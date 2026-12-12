@@ -642,7 +642,7 @@ export function renderApp(root: HTMLElement): void {
       </section>
 
       <section class="panel" id="panel-3" aria-labelledby="p3-title">
-        <h2 id="p3-title">Panel 3 — Sign and Verify</h2>
+        <h2 id="p3-title">Panel 3 — Illustrative Signing and Verification</h2>
         <form id="sign-form" class="form" aria-label="Sign and verify form">
           <label for="message-input">Message</label>
           <textarea id="message-input" rows="5" required aria-label="Message to sign">
@@ -653,7 +653,6 @@ ${escapeHtml(state.message)}</textarea>
             <button id="tamper-btn" class="btn alt" type="button" aria-label="Tamper test: tamper the message and verify it fails">Tamper test</button>
             <button id="copy-btn" class="btn alt" type="button" aria-label="Copy as JSON: the signature">Copy as JSON</button>
             <button id="share-btn" class="btn alt" type="button" aria-label="Copy share link: a shareable link that preloads this message">Copy share link</button>
-            <span class="status-chip recommended">RECOMMENDED (size-constrained environments)</span>
           </div>
         </form>
         <p class="small-note">Both copy options include the message text. Share only fictional classroom examples.</p>
@@ -662,10 +661,10 @@ ${escapeHtml(state.message)}</textarea>
           <strong>In real Falcon:</strong> the signer hashes the message with a fresh nonce into a challenge polynomial c whose every coefficient is uniform mod q — HashToPoint, spec v1.2 §3.7 Algorithm 3; it is <em>not</em> sparse, and the weight-40 ±1 c this demo draws is a demo choice — and then uses the trapdoor basis (f, g, F, G) to sample a <em>short</em> pair (s₁, s₂) that satisfies the fixed equation s₁ + s₂·h = c. The challenge dictates what s must satisfy; finding a short solution to it without the trapdoor is the hard lattice problem.
         </p>
         <p class="warning" role="note" aria-label="Signing fidelity warning">
-          <strong>In this demo, signing does not do that.</strong> <code>signFalconIllustrative</code> samples s from a centred Gaussian and loops only until ‖s‖² falls under the bound — c is not an input to the sampler, and the private key (f, g) is never read. The message is bound afterwards, by publishing the digest of u = h·s − c. So the two verifier checks below are real and both genuinely fail on tampering, but they do <em>not</em> establish that a private key was involved. The <strong>Forge like a pro</strong> button in the Forgery playground proves it. This is not fixable by editing the sampler alone: this build's keygen produces only (f, g, h), never computes the completion (F, G), and has no fast-Fourier sampler over a completed basis.
+          <strong>In this demo, signing does not do that.</strong> <code>signFalconIllustrative</code> samples s from a centred Gaussian and loops only until ‖s‖² falls under the bound — c is not an input to the sampler, and the private key (f, g) is never read. The message is bound afterwards, by publishing the digest of u = h·s − c. A passing classroom verdict establishes that the digest matched and the vector was short. It gives no evidence that a private key was involved. The <strong>Forge like a pro</strong> button in the Forgery playground proves it. This is not fixable by editing the sampler alone: this build's keygen produces only (f, g, h), never computes the completion (F, G), and has no fast-Fourier sampler over a completed basis.
         </p>
         <p>
-          <strong>What the verifier actually does here:</strong> (1) re-derive c from message + nonce + h, (2) recompute u = h·s − c and check its digest matches the one in the signature, and (3) <em>check ‖s‖² is below the rejection bound</em>. Both checks must pass, and both catch tampering — but step 3 is checked against a freely-chosen s rather than against a solution to a pinned equation, which is exactly the gap the forge button walks through.
+          <strong>What the verifier actually does here:</strong> (1) re-derive c from message + nonce + h, (2) recompute u = h·s − c and check its digest matches the one in the signature, and (3) <em>check ‖s‖² is below the rejection bound</em>. Both checks must pass. If you change only the message, the recomputed digest can fail while the norm stays the same because the stored vector <code>s</code> is unchanged. In <a href="https://falcon-sign.info/falcon.pdf#page=45">Falcon v1.2 §3.10</a>, the verifier reconstructs <code>s₁ = c − s₂·h</code> from the message-derived challenge and measures the norm of the pair <code>(s₁, s₂)</code>.
         </p>
         <p class="warning" role="note" aria-label="Implementation warning">
           <strong>Implementation warning:</strong> the Gaussian sampler <em>must</em> be constant-time in production — see Panel 5 for an interactive demonstration of why.
@@ -1182,7 +1181,9 @@ function bindEvents(root: HTMLElement): void {
       const verdict = await verifyFalconIllustrative(message, signed.signature, key.publicKey);
       if (revision !== verifyRevision || signed !== state.signResult) return;
       state.verifyResult = verdict;
-      updateVerify(changed ? 'Changed message check' : 'Original message check');
+      updateVerify(changed
+        ? 'Changed message check: this test keeps the same signature vector, so its norm stays the same.'
+        : 'Original message check');
     } catch {
       if (revision !== verifyRevision || signed !== state.signResult) return;
       setStatus('verify-info', 'The classroom check could not finish. Try it again.', 'bad');

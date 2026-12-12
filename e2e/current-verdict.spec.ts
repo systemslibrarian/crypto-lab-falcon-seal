@@ -105,3 +105,37 @@ test('Falcon copy controls report a refused clipboard and keep stable labels', a
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(axe.violations.map(({ id }) => id)).toEqual([]);
 });
+
+test('message-only change rejects the digest and keeps the illustrative norm', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 840 });
+  await page.goto('.');
+  const panel = page.locator('#panel-3');
+  await expect(panel.getByRole('heading', { name: /Illustrative Signing and Verification/ })).toBeVisible();
+  await expect(panel).toContainText('the norm stays the same');
+  await expect(panel.getByRole('link', { name: 'Falcon v1.2 §3.10' }))
+    .toHaveAttribute('href', 'https://falcon-sign.info/falcon.pdf#page=45');
+  await page.locator('#keygen-btn').press('Enter');
+  await expect(page.locator('#key-info')).toContainText('keypair ready');
+  await page.locator('#message-input').fill('Library seminar CAFÉ');
+  await page.locator('#sign-btn').press('Enter');
+  await expect(page.locator('#sign-info')).toContainText('published sig size');
+
+  const verdict = page.locator('#verify-info');
+  const norm = verdict.locator('.verify-row').filter({ hasText: 'Norm check:' });
+  const digest = verdict.locator('.verify-row').filter({ hasText: 'Recompute check:' });
+  await page.locator('#verify-btn').press('Enter');
+  await expect(verdict).toContainText('Verified');
+  await expect(norm).toHaveText(/yes$/);
+  await expect(digest).toHaveText(/yes$/);
+  const originalNorm = await norm.innerText();
+
+  await page.locator('#tamper-btn').press('Enter');
+  await expect(verdict).toContainText('Rejected');
+  await expect(digest).toHaveText(/no$/);
+  expect(await norm.innerText()).toBe(originalNorm);
+  await expect(verdict).toContainText('this test keeps the same signature vector');
+
+  const { violations } = await new AxeBuilder({ page }).include('#panel-3')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(violations).toEqual([]);
+});
