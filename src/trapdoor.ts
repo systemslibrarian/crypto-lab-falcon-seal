@@ -74,7 +74,7 @@ export const TOY_SIGMA = 1.17 * Math.sqrt(TOY_Q / (2 * TOY_N));
  */
 export const TOY_BOUND_SQ = 40000n;
 
-/** Falcon retries with a fresh nonce when a signature comes out too long. */
+/** The toy retries with a fresh nonce, up to this limit. */
 const MAX_SIGN_ATTEMPTS = 16;
 
 // ── polynomial arithmetic in Z[x]/(xⁿ+1) ───────────────────────────────────

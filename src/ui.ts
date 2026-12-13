@@ -1547,7 +1547,7 @@ function bindEvents(root: HTMLElement): void {
       {
         target: '#panel-3',
         title: 'Sign: hash, then sample short (but not for c)',
-        body: 'The message is hashed with a fresh nonce into a challenge polynomial c — sparse here, but uniform mod q in every coefficient in real Falcon (spec §3.7, Algorithm 3). Real Falcon would now use the trapdoor basis to sample a short s solving s₁ + s₂·h = c. This panel does not: it samples s from a centred Gaussian, ignores c while doing so, never touches the private key, and binds the message afterwards by publishing the digest of u = h·s − c. Panel 7 does it the real way, at n = 8. Watch the loop below — it is a genuine rejection loop, but it rejects on length alone.',
+        body: 'This panel hashes the message with a nonce to make a sparse challenge c. Its illustrative sampler ignores c and the private key, then publishes the digest of u = h·s − c. Panel 7 uses a completed toy basis and Babai round-off to obtain a short pair at n = 8. Panel 6 runs reference Falcon, which samples a short pair satisfying s₁ + s₂·h = c using its trapdoor basis.',
         action: () => root.querySelector<HTMLFormElement>('#sign-form')?.requestSubmit()
       },
       {
@@ -1582,14 +1582,14 @@ function bindEvents(root: HTMLElement): void {
       },
       {
         target: '#panel-7',
-        title: 'The missing mechanism, for real — at n = 8',
+        title: 'The completed toy trapdoor at n = 8',
         body: 'Panels 2–3 admitted their signer never reads the private key. This panel supplies what they lack: it samples (f, g), solves the NTRU equation f·G − g·F = q exactly for the completion (F, G) — shown coefficient by coefficient — and builds the full 2n-row trapdoor basis. Toy scale, stated plainly: n = 8 offers no security, and Babai round-off stands in for Falcon’s Gaussian sampler.',
         action: () => root.querySelector<HTMLButtonElement>('#td-keygen')?.click()
       },
       {
         target: '#panel-7',
         title: 'Sign with the trapdoor — the key is load-bearing',
-        body: 'We just signed with the completed basis. The verifier checks Falcon’s real equation s₁ + s₂·h ≡ c (mod q) plus the norm bound, using only the public key — and both hold. Unlike Panel 3, this signature depends on the private key: after the tour, try the incomplete-basis and damaged-F buttons and watch it fail.',
+        body: 'The toy signer uses its completed basis. Read the result below to see whether it found a short pair. If it did, the verifier reports the equation s₁ + s₂·h ≡ c (mod q) and the norm check separately.',
         action: () => root.querySelector<HTMLButtonElement>('#td-sign')?.click()
       },
       {
@@ -1601,7 +1601,7 @@ function bindEvents(root: HTMLElement): void {
       {
         target: '#panel-6',
         title: 'And this is the real thing',
-        body: 'Panels 1–5 were illustrative and Panel 7 is a toy. This panel runs the reference Falcon-1024 compiled to WebAssembly — real keys, real 1.3 kB signatures, real timings, on your machine. That’s the whole demo. Explore, and try the quizzes!',
+        body: 'This panel runs the reference Falcon-1024 compiled to WebAssembly. It reports the measured signature length separately from the fixed 1,332-byte wrapper buffer. Its timings are from this browser run.',
         action: () => root.querySelector<HTMLButtonElement>('#real-falcon-btn')?.click()
       }
     ]);

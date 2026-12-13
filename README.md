@@ -22,6 +22,8 @@ What the Layer A flow still teaches honestly: real NTRU key generation via a rea
 
 The pasted-JSON verifier checks consistency with the public key included in the same file. A passing illustrative result does not authenticate the author or prove possession of a private key. The WebAssembly panel runs real Falcon-1024 on the exact UTF-8 message in Panel 3, including an empty message.
 
+Panel 7 draws a new 16-byte nonce before each toy round-off attempt. [Falcon v1.2 §3.9, Algorithm 10](https://falcon-sign.info/falcon.pdf#page=39) draws a 40-byte salt once and keeps the challenge fixed while resampling the signature pair. The guided tour uses the displayed result to tell the learner whether the toy accepted an attempt.
+
 ## When to Use It
 
 - **Bandwidth-constrained certificate chains and handshakes** — Falcon's published signature sizes are much smaller than ML-DSA and SLH-DSA, so it fits when transmitted bytes are a hard limit.

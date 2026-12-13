@@ -55,7 +55,7 @@ export function trapdoorPanelHtml(): string {
           load-bearing here, and the buttons below take it away in two different ways to show it.
         </p>
         <p class="small-note">
-          <strong>Scale, plainly:</strong> n = ${TOY_N} and q = ${TOY_Q}, so the lattice is ${2 * TOY_N}-dimensional.
+          <strong>Classroom parameters:</strong> n = ${TOY_N} and q = ${TOY_Q}, so the lattice is ${2 * TOY_N}-dimensional.
           Falcon-512's is 1,024-dimensional. This one offers <strong>no security at all</strong> — LLL would recover
           the trapdoor from h in milliseconds. It is a mechanism exhibit, not a cipher.
           It also uses Babai <strong>round-off</strong>, not Falcon's randomized fast-Fourier Gaussian sampler. Round-off
@@ -63,9 +63,13 @@ export function trapdoorPanelHtml(): string {
           the secret basis. <a href="https://doi.org/10.1007/s00145-008-9031-0">Nguyen–Regev, §§5.1.1–5.1.2</a>,
           report <strong>90,000 signatures</strong> without using NTRU lattice symmetries and
           <strong>as few as 400 signatures</strong> when using those symmetries. Both are results for
-          unperturbed NTRUSign-251; neither is a trace count for Falcon or this toy panel. Replacing round-off
-          with discrete Gaussian sampling is exactly why Falcon exists, and that replacement is the one piece of Falcon
-          this panel does not implement.
+          unperturbed NTRUSign-251; neither is a trace count for Falcon or this toy panel.
+        </p>
+        <p class="small-note" id="td-retry-scope">
+          Each toy attempt samples a 16-byte nonce and hashes again before rounding. The
+          <a href="https://falcon-sign.info/falcon.pdf#page=39">Falcon v1.2 signing algorithm</a>
+          draws a 40-byte salt once for the message and keeps the challenge fixed while it resamples
+          the signature pair. Panel 6 runs that reference implementation.
         </p>
 
         <p class="small-note" id="td-message-scope">This toy panel uses the message from Panel 3.

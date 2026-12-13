@@ -28,6 +28,17 @@ test('keygen solves the NTRU equation, and the page shows every coefficient of i
   await expect(page.locator('#td-key table').nth(1).locator('tbody')).not.toContainText('❌');
   // F and G are solved, not sampled: both must be non-trivial polynomials.
   await expect(page.locator('#td-F')).not.toHaveText('[0, 0, 0, 0, 0, 0, 0, 0]');
+  const rows = await key.locator('table').first().locator('tbody td').allTextContents();
+  const [f, g, F, G] = rows.slice(0, 4).map(row => row.slice(1, -1).split(',').map(BigInt));
+  expect([f.length, g.length, F.length, G.length]).toEqual([8, 8, 8, 8]);
+  const lhs = Array<bigint>(8).fill(0n);
+  for (let i = 0; i < 8; i++) {
+    for (let j = 0; j < 8; j++) {
+      const k = i + j;
+      lhs[k % 8] += (k >= 8 ? -1n : 1n) * (f[i] * G[j] - g[i] * F[j]);
+    }
+  }
+  expect(lhs).toEqual([12289n, 0n, 0n, 0n, 0n, 0n, 0n, 0n]);
 });
 
 test('signing with the full trapdoor produces a signature the public verifier accepts', async ({ page }) => {

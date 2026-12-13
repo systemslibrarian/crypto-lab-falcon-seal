@@ -1,6 +1,41 @@
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
+test('the guided tour explains the toy retry and leaves success to the actual verdict', async ({ page }) => {
+  await page.goto('./');
+  await expect(page.locator('#td-retry-scope')).toContainText('Each toy attempt samples a 16-byte nonce');
+  await expect(page.locator('#td-retry-scope')).toContainText('keeps the challenge fixed');
+  // Read the tour without running any of its automatic demonstrations.
+  await page.evaluate(() => {
+    document.addEventListener('click', event => {
+      if (!event.isTrusted && (event.target as Element).closest('button')) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+      }
+    }, { capture: true });
+    document.addEventListener('submit', event => {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }, { capture: true });
+  });
+  await page.locator('#tour-btn').press('Enter');
+  const tour = page.getByRole('dialog', { name: 'Guided tour' });
+  const next = tour.locator('[data-tour="next"]');
+  const heading = tour.getByRole('heading');
+  for (let step = 0; step < 3; step++) await next.press('Enter');
+  await expect(tour).toContainText('completed toy basis and Babai round-off');
+  for (let step = 3; step < 10; step++) await next.press('Enter');
+  await expect(heading).toHaveText('Sign with the trapdoor — the key is load-bearing');
+  await expect(tour).toContainText('Read the result below to see whether it found a short pair');
+  await expect(page.locator('#td-sign-out')).toBeEmpty();
+  await next.press('Enter');
+  await next.press('Enter');
+  await expect(tour).toContainText('fixed 1,332-byte wrapper buffer');
+  const scan = await new AxeBuilder({ page }).include('[role=dialog]')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+});
+
 test('quiz and tour treat finite toy results as classroom evidence', async ({ page }) => {
   await page.goto('./');
   const quiz = page.locator('[data-quiz-id="q3"]');
