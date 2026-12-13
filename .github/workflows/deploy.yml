@@ -14,15 +14,15 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          fetch-depth: 2
+          fetch-depth: 3
           persist-credentials: false
       - name: Verify exact reviewed source
         run: |
           set -euo pipefail
           [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main && "$GITHUB_RUN_ATTEMPT" == 1 ]]
-          [[ "$(git rev-parse HEAD^)" == 'd8ffb4c64c8f225579715a74fc68059cbd0fd399' ]]
+          [[ "$(git rev-parse HEAD^)" == '405e494c1199dca6060c93b7746404737461c80b' ]]
           source=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/deploy.yml" && $2 != ".github/workflows/ci.yml"' | sha256sum | cut -d ' ' -f 1)
-          test "$source" = 'c6a9a75a760772db81b830b1244845bd82515df13662e204d9c2a4691f8881b6'
+          test "$source" = 'b28183790eb97fb970ff9842b4cf734ac4366a2d6c9474625374a04c18db3d8e'
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
         with:
           node-version: 24
@@ -31,8 +31,8 @@ jobs:
       - name: Verify published comparison figures, message sizes and scoped accessibility
         run: |
           set -euo pipefail
-          git show HEAD^:.github/workflows/deploy.yml > .github/workflows/deploy.yml
-          git show HEAD^:.github/workflows/ci.yml > .github/workflows/ci.yml
+          git show HEAD^^:.github/workflows/deploy.yml > .github/workflows/deploy.yml
+          git show HEAD^^:.github/workflows/ci.yml > .github/workflows/ci.yml
           npm run build
           npx vitest run tests/ui.test.ts -t 'pins the specification figures|signature sizes as variable-length|teaching claims inside their evidence'
           npx playwright install chromium
