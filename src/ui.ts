@@ -102,9 +102,9 @@ function tableRows(rows: SignatureRow[]): string {
         <td>${r.nistCategory}</td>
         <td>${r.publicKeyBytes}</td>
         <td>${r.signatureNote ? `≈${r.signatureBytes}<sup title="${r.signatureNote}">†</sup>` : r.signatureBytes}</td>
-        <td>${r.keygenTimeMs}</td>
-        <td>${r.signTimeMs}</td>
-        <td>${r.verifyTimeMs}</td>
+        <td>${r.keygenTimeMs ?? '—'}</td>
+        <td>${r.signTimeMs ?? '—'}</td>
+        <td>${r.verifyTimeMs ?? '—'}</td>
         <td>${r.securityAssumption}</td>
         <td>${r.implementationComplexity}</td>
       </tr>
@@ -249,12 +249,14 @@ function renderVisceralSize(): string {
   const max = items[items.length - 1].sigBytes + msgBytes;
   return items
     .map((it) => {
-      const msgPct = Math.max(0.4, (msgBytes / max) * 100);
+      const msgPct = (msgBytes / max) * 100;
       const sigPct = (it.sigBytes / max) * 100;
-      const ratio = msgBytes === 0 ? '∞' : (it.sigBytes / Math.max(1, msgBytes)).toFixed(1);
+      const ratio = msgBytes === 0
+        ? 'Ratio undefined for a zero-byte message'
+        : `sig is ${(it.sigBytes / msgBytes).toFixed(1)}× your message`;
       return `
         <div class="vsize-row">
-          <div class="vsize-title">${it.label} <span class="vsize-ratio">sig is ${ratio}× your message</span></div>
+          <div class="vsize-title">${it.label} <span class="vsize-ratio">${ratio}</span></div>
           <div class="vsize-strip">
             <div class="vsize-msg" style="width:${msgPct}%" title="${msgBytes} B message"></div>
             <div class="vsize-sig" style="width:${sigPct}%" title="${it.sigBytes} B signature"></div>
@@ -703,7 +705,7 @@ ${escapeHtml(state.message)}</textarea>
       <section class="panel" id="panel-4" aria-labelledby="p4-title">
         <h2 id="p4-title">Panel 4 — Falcon vs ML-DSA vs SLH-DSA</h2>
         <p class="small-note">
-          Size fields use published NIST submission parameter values. The Falcon timing cells are the specification's own reference-implementation figures (Falcon v1.2 §4.5: an Intel Core i5-8259U at 2.3 GHz with TurboBoost disabled), converted from signatures and verifications per second. The ML-DSA and SLH-DSA timing cells are indicative only and are not quoted from any table cited here. All timings are hardware-dependent.
+          Sizes come from the Falcon v1.2 submission and the final FIPS 204 and 205 standards. Falcon timing cells report the reference implementation in <a href="https://falcon-sign.info/falcon.pdf#page=61">Falcon v1.2 §4.5</a>, measured on an Intel Core i5-8259U at 2.3 GHz with TurboBoost disabled. Sign and verify times are converted from operations per second. A dash means no timing is reported for that scheme. Comparing their speeds requires measurements under comparable conditions.
         </p>
         <div class="chip-row">
           <span class="status-chip">Falcon — smallest signatures, highest implementation care</span>
@@ -734,7 +736,7 @@ ${escapeHtml(state.message)}</textarea>
             <tbody>${tableRows(comparisonRowsLevel1)}</tbody>
           </table>
           <p class="small-note">† ${FALCON_SIG_FOOTNOTE}</p>
-          <p class="small-note">These are each scheme's smallest standard parameter set, not a like-for-like security comparison. Falcon-512 and SLH-DSA-128s claim NIST category 1; the smallest ML-DSA set, ML-DSA-44, claims category 2 (FIPS 204). ML-DSA therefore has no category-1 set to put in this row, so it is carrying a slightly higher security target than the other two.</p>
+          <p class="small-note">These are the smallest parameter sets in the Falcon submission and the final ML-DSA and SLH-DSA standards. Falcon-512 and SLH-DSA-128s target NIST category 1. The smallest ML-DSA set, ML-DSA-44, targets category 2 (FIPS 204). ML-DSA has no category-1 set.</p>
           <p class="small-note"><strong>Scope of this classroom comparison:</strong> it establishes the cited sizes and each set's stated NIST category. It is not an end-to-end benchmark, a proof that implementations meet those categories, or a demonstration of side-channel resistance.</p>
         </div>
         <div class="table-wrap" role="group" tabindex="0" aria-label="Level 5 comparison table">

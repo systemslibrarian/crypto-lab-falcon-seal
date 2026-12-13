@@ -778,7 +778,6 @@ h3 {
 
 .vsize-msg {
   background-color: var(--accent);
-  min-width: 2px;
 }
 
 .vsize-sig {

@@ -18,9 +18,9 @@ export type SignatureRow = {
    * undefined and render bare — the asymmetry is the point.
    */
   signatureNote?: string;
-  keygenTimeMs: number;
-  signTimeMs: number;
-  verifyTimeMs: number;
+  keygenTimeMs?: number;
+  signTimeMs?: number;
+  verifyTimeMs?: number;
   securityAssumption: string;
   implementationComplexity: string;
   status: string;
@@ -51,9 +51,6 @@ export const comparisonRowsLevel1: SignatureRow[] = [
     nistCategory: '2',
     publicKeyBytes: 1312,
     signatureBytes: 2420,
-    keygenTimeMs: 0.8,
-    signTimeMs: 1.4,
-    verifyTimeMs: 0.6,
     securityAssumption: 'Module lattice (Module-SIS / Module-LWE)',
     implementationComplexity: 'Medium',
     status: 'NIST primary lattice standard'
@@ -63,9 +60,6 @@ export const comparisonRowsLevel1: SignatureRow[] = [
     nistCategory: '1',
     publicKeyBytes: 32,
     signatureBytes: 7856,
-    keygenTimeMs: 0.2,
-    signTimeMs: 45,
-    verifyTimeMs: 9.8,
     securityAssumption: 'Hash-based (stateless hypertree)',
     implementationComplexity: 'Medium-High',
     status: 'Conservative, large signatures'
@@ -93,9 +87,6 @@ export const comparisonRowsLevel5: SignatureRow[] = [
     nistCategory: '5',
     publicKeyBytes: 2592,
     signatureBytes: 4627,
-    keygenTimeMs: 2.0,
-    signTimeMs: 3.5,
-    verifyTimeMs: 1.2,
     securityAssumption: 'Module lattice (Module-SIS / Module-LWE)',
     implementationComplexity: 'Medium',
     status: 'Broader implementation footprint'
@@ -105,9 +96,6 @@ export const comparisonRowsLevel5: SignatureRow[] = [
     nistCategory: '5',
     publicKeyBytes: 64,
     signatureBytes: 29792,
-    keygenTimeMs: 0.3,
-    signTimeMs: 145,
-    verifyTimeMs: 31,
     securityAssumption: 'Hash-based (stateless hypertree)',
     implementationComplexity: 'Medium-High',
     status: 'Very large signatures'
@@ -128,5 +116,5 @@ export const references = [
   'Fouque, Gajland, de Groote, Janneck &amp; Kiltz (2026): <a href="https://eprint.iacr.org/2024/1769" target="_blank" rel="noreferrer">A Closer Look at Falcon</a> — the original GPV proof does not carry over to legacy Falcon as claimed. The random-oracle proof is for modified Falcon+: UF-CMA is tied to multi-target R-ISIS and SUF-CMA also to R-SPISIS, conditionally assuming these tailored problems are as hard as SIS. The paper reports 113 bits for Falcon+-512 at 2^64 signing queries, 119 bits at 2^58, and 256 bits for Falcon+-1024.',
   'NIST PQC signature context: FIPS 204 (ML-DSA) and FIPS 205 (SLH-DSA) are published. NIST reports that a FIPS 206 (FN-DSA) draft has been under development internally; as checked 29 November 2026, no public draft appears in NIST\'s <a href="https://csrc.nist.gov/publications/fips" target="_blank" rel="noreferrer">FIPS listing</a>, and its <a href="https://csrc.nist.gov/projects/post-quantum-cryptography/post-quantum-cryptography-standardization" target="_blank" rel="noreferrer">PQC project page</a> still labels FIPS 206 “in development.”',
   'Halmans, Kumar &amp; Güneysu, <a href="https://eprint.iacr.org/2026/2431" target="_blank" rel="noreferrer">Flying, Not Floating</a> (ePrint 2026/2431, 12 October 2026): fixed-point Falcon-512/1024 on Cortex-M4; preprint, not a final standard or side-channel certification.',
-  'Falcon timings are the specification\'s own reference-implementation figures (Falcon v1.2 §4.5, Intel Core i5-8259U at 2.3 GHz with TurboBoost disabled), converted from signatures and verifications per second. The ML-DSA and SLH-DSA timings are indicative only and are not quoted from any table cited here. All timings are hardware-dependent.'
+  'Falcon timings come from the reference implementation in Falcon v1.2 §4.5, measured on an Intel Core i5-8259U at 2.3 GHz with TurboBoost disabled. Only Falcon timings are reported. A speed comparison across schemes requires comparable measurements.'
 ];

@@ -92,7 +92,7 @@ test.describe('Exact-signer proof gap note (ePrint 2026/3113)', () => {
   });
 });
 
-test('(e) lab outputs are unchanged apart from the new notes', async ({ page }) => {
+test('(e) lesson text outside the research notes matches the reviewed baseline', async ({ page }) => {
   const baseline = JSON.parse(readFileSync(join(here, 'claims-baseline.json'), 'utf8'));
   await page.goto('./');
   await page.waitForLoadState('networkidle');
