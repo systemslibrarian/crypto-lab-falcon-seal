@@ -122,7 +122,12 @@ function escapeHtml(s: string): string {
     .replace(/'/g, '&#39;');
 }
 
-function latticeSvg(): string {
+function latticeCoordinates(point: Vec2): string {
+  const format = (coordinate: number) => coordinate < 0 ? `−${-coordinate}` : String(coordinate);
+  return `(${format(point.x)}, ${format(point.y)})`;
+}
+
+function latticeView(): { svg: string; caption: string } {
   const isPrivate = state.latticeBasisMode === 'private';
   const basis = isPrivate ? GOOD_BASIS_2D : BAD_BASIS_2D;
   const points = buildLatticePoints(GOOD_BASIS_2D); // same lattice under either basis
@@ -153,6 +158,7 @@ function latticeSvg(): string {
 
   let babaiOverlay = '';
   let verdict = '';
+  let coordinates = '';
   if (state.latticeTarget) {
     const t = state.latticeTarget;
     const snapped = babaiRound(basis, t).point;
@@ -162,6 +168,7 @@ function latticeSvg(): string {
     // The canvas uses integer coordinates, so squared distances compare exactly.
     const found = errDist === bestDist;
     const tx = 150 + t.x;
+    coordinates = `Target ${latticeCoordinates(t)}. Rounded point ${latticeCoordinates(snapped)}. Reference closest point ${latticeCoordinates(truest)}.`;
     const ty = 150 - t.y;
     const sx = 150 + snapped.x;
     const sy = 150 - snapped.y;
@@ -177,10 +184,10 @@ function latticeSvg(): string {
   }
 
   const caption = state.latticeTarget
-    ? `Both bases generate the <em>same</em> lattice — only their shape differs.${verdict} The exact closest point is enumerable only in this two-dimensional picture. Real Falcon works in dimension ${currentSet().params.n * 2} and uses its trapdoor for randomized short-vector sampling; this toy result is not a proof of exact high-dimensional nearest-point solving.`
+    ? `Both bases generate the <em>same</em> lattice — only their shape differs.${verdict} ${coordinates} This two-dimensional search can enumerate a closest point. The dashed ring shows one such point when distances tie. Real Falcon works in dimension ${currentSet().params.n * 2} and uses its trapdoor for randomized short-vector sampling; this toy result is not a proof of exact high-dimensional nearest-point solving.`
     : `Click or drag anywhere on the grid to place a target ✕ (arrow keys work too), then switch bases. The ${isPrivate ? 'short, near-orthogonal <strong>private</strong> basis' : 'long, skewed <strong>public</strong> basis'} is drawn from the origin. Signing = using the short basis to reach a lattice point close enough to a hash target — real Falcon samples one at random rather than taking the exact nearest point; the short basis is what makes that easy.`;
 
-  return `
+  const svg = `
     <svg
       id="lattice-svg"
       class="lattice interactive"
@@ -197,8 +204,8 @@ function latticeSvg(): string {
       ${sigOverlay}
       ${babaiOverlay}
     </svg>
-    <p class="small-note" aria-live="polite">${caption}</p>
   `;
+  return { svg, caption };
 }
 
 function latticeControls(): string {
@@ -520,6 +527,7 @@ export function renderApp(root: HTMLElement): void {
   const theme = document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
   const set = currentSet();
 
+  const lattice = latticeView();
   root.innerHTML = `
     <div class="page">
       <div class="hero">
@@ -602,7 +610,8 @@ export function renderApp(root: HTMLElement): void {
           ${latticeControls()}
         </div>
         <div id="lattice-viz" class="viz" role="group" tabindex="0" aria-label="Lattice visualization">
-          ${latticeSvg()}
+          ${lattice.svg}
+          <p id="lattice-evidence" class="small-note" aria-live="polite" aria-atomic="true">${lattice.caption}</p>
         </div>
         ${renderQuiz(quizzes.q1)}
       </section>
@@ -900,13 +909,16 @@ function setStatus(id: string, message: string, tone: 'ok' | 'warn' | 'bad' = 'o
 }
 
 function updateLatticeViz(): void {
-  const host = document.getElementById('lattice-viz');
-  if (!host) return;
-  // Re-rendering replaces the SVG node; restore focus so keyboard nudging
-  // (arrow keys) keeps working across updates.
-  const hadFocus = document.activeElement?.id === 'lattice-svg';
-  host.innerHTML = latticeSvg();
-  if (hadFocus) host.querySelector<SVGSVGElement>('#lattice-svg')?.focus();
+  const grid = document.getElementById('lattice-svg');
+  const evidence = document.getElementById('lattice-evidence');
+  if (!grid || !evidence) return;
+  const { svg, caption } = latticeView();
+  // Focus stays with the keyboard grid and the existing live region announces the result.
+  const next = document.createElement('template');
+  next.innerHTML = svg;
+  const updatedGrid = next.content.querySelector('svg');
+  if (updatedGrid) grid.replaceChildren(...updatedGrid.childNodes);
+  if (evidence.innerHTML !== caption) evidence.innerHTML = caption;
 }
 
 function updateVisceralSize(): void {
@@ -1526,7 +1538,7 @@ function bindEvents(root: HTMLElement): void {
       {
         target: '#panel-1',
         title: 'The trapdoor is a short basis',
-        body: 'A lattice is every whole-number combination of two basis vectors. This two-dimensional illustration compares Babai rounding with two bases against an exactly enumerated closest point. We placed a random target. Compare the squared distances to see whether round-off found a closest point. A short basis can still miss. Real Falcon uses randomized trapdoor sampling in much higher dimension; this picture is not an exact Falcon solver.',
+        body: 'This lattice consists of all integer combinations of the two basis vectors. Coefficients may be negative, zero, or positive. This two-dimensional illustration compares Babai rounding with two bases against an exactly enumerated closest point. We placed a random target. Compare the squared distances to see whether round-off found a closest point. A short basis can still miss. Real Falcon uses randomized trapdoor sampling in much higher dimension; this picture is not an exact Falcon solver.',
         action: () => {
           setLatticeMode('private');
           root.querySelector<HTMLButtonElement>('#lattice-random-btn')?.click();
