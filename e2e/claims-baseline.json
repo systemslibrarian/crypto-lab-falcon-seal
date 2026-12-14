@@ -1,8 +1,24 @@
 {
-  "capturedFrom": "Panel 4 comparison correction on d8ffb4c; notes #falcon-punch-verify and #exact-signer-gap removed",
-  "capturedAt": "2026-12-12",
-  "sha256": "09cb85b77839eae1be298a88a5856a21104d7a9b90898b4301161e1f77c74d03",
-  "length": 28994,
-  "textContentSha256": "5ad181bd172c80a206cf6cbd70122768be466f6c1ecaebac49df8087dd672b7a",
-  "textContentLength": 32519
+  "capturedFrom": "Production candidate at main 9edc643db49af3dcc1aff9f8ecea693f7ec4d8fd plus synthetic timing wording. Direct comparison with checksum-verified Pages 49280097875 confirms only intended visible timing wording changed. Existing research-note exclusions retained. The older d8ffb4c fixture is retained below.",
+  "capturedAt": "2026-12-14",
+  "sha256": "94dbc670fe179a320e2251e5806601d5c67060f0279883eb8d68cd404f0432ca",
+  "length": 29234,
+  "textContentSha256": "221f5b7a059237989f435062c785c45f2dbe6832772776db9a6170b2aca03552",
+  "textContentLength": 32759,
+  "priorPublic": {
+    "commit": "82558ae1e649f582961dda34689c172a51486fd4",
+    "run": "49280097875",
+    "sha256": "55a3a54ce69c051c1f4eecc284d4adcd778901de768bb7adb45535ad63d58f66",
+    "length": 29239,
+    "textContentSha256": "8e1170e2e655fb156226169e667e258aacbde2409857cf6f9f208c92e2302512",
+    "textContentLength": 32764
+  },
+  "previous": {
+    "capturedFrom": "Panel 4 comparison correction on d8ffb4c; notes #falcon-punch-verify and #exact-signer-gap removed",
+    "capturedAt": "2026-12-12",
+    "sha256": "09cb85b77839eae1be298a88a5856a21104d7a9b90898b4301161e1f77c74d03",
+    "length": 28994,
+    "textContentSha256": "5ad181bd172c80a206cf6cbd70122768be466f6c1ecaebac49df8087dd672b7a",
+    "textContentLength": 32519
+  }
 }

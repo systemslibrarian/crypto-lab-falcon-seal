@@ -126,3 +126,22 @@ test('sampler timing wording scopes the correlation to the model', async ({ page
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(result.violations).toEqual([]);
 });
+
+test('timing preview and controls identify synthetic data throughout', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 850 });
+  await page.goto('./#panel-5');
+  await expect(page.locator('.cl-hero-desc')).toContainText('compare synthetic sampler timings');
+  for (const meta of ['meta[property="og:description"]', 'meta[name="twitter:description"]']) {
+    await expect(page.locator(meta)).toHaveAttribute('content', /compare synthetic sampler timings/);
+  }
+  const panel = page.locator('#panel-5');
+  const comparison = panel.getByRole('button', { name: 'Compare 25,600 synthetic samples' });
+  await expect(comparison).toBeVisible();
+  await expect(panel.locator('#attack-viz')).toContainText('sample magnitudes known to the model');
+  await panel.getByRole('radio', { name: 'Leaky (time ∝ |sample|)' }).check();
+  await panel.locator('#sample-btn').press('Enter');
+  await expect(panel.locator('#timing-viz')).toContainText('The lab generated both values');
+  const result = await new AxeBuilder({ page }).include('.cl-hero').include('#panel-5')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(result.violations).toEqual([]);
+});

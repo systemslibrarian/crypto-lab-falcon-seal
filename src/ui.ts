@@ -297,7 +297,7 @@ function renderTimingHistogram(samples: TimingSample[]): string {
     .join('');
   const verdict =
     state.samplerMode === 'leaky'
-      ? `Wide spread (${min}–${max} ns, modelled — see the warning above). Timing correlates with |sample| by construction, standing in for a real sampler that short-circuits early. Against such a sampler an attacker reading these timings can recover bits of the secret distribution. Espitau et al. (CCS 2017) exploited exactly this variable-time BLISS sampler, but by branch tracing and electromagnetic analysis rather than by timing it; the statistical timing form modelled here is Groot Bruinderink et al. (CHES 2016).`
+      ? `Wide spread (${min}–${max} ns, modelled). Timing depends on |sample| by construction. The lab generated both values. Reading this chart establishes the dependency in the model; real leakage requires separate evidence.`
       : `Tight cluster (${min}–${max} ns, modelled — see the warning above). The synthetic timing formula is independent of the sampled value. Falcon v1.2 §3.9.3 describes timing precautions for its real integer sampler; this chart does not test them.`;
   return `
     <div class="histo" role="img" aria-label="Simulated timing histogram">${cols}</div>
@@ -386,7 +386,7 @@ function renderVerifyBlock(v: VerifyResult, note?: string): string {
 function renderAttack(): string {
   const attack = state.attackState;
   if (!attack || attack.rounds.length === 0) {
-    return '<p class="small-note">The attacker sees only timings — never the sampled values. Run the attack against each sampler mode and compare.</p>';
+    return '<p class="small-note">The correlation uses synthetic timings and the sample magnitudes known to the model. Real signatures are never collected here.</p>';
   }
   const last = attack.rounds[attack.rounds.length - 1];
   const pct = Math.round(last.leakFraction * 100);
@@ -395,24 +395,24 @@ function renderAttack(): string {
   const sparkline = attack.rounds
     .map((r) => {
       const h = Math.max(2, r.leakFraction * 100);
-      return `<div class="attack-spark-col" style="height:${h.toFixed(1)}%" title="${r.signaturesObserved} signatures: r²=${(r.leakFraction * 100).toFixed(1)}%"></div>`;
+      return `<div class="attack-spark-col" style="height:${h.toFixed(1)}%" title="${r.samplesObserved.toLocaleString()} synthetic samples: r²=${(r.leakFraction * 100).toFixed(1)}%"></div>`;
     })
     .join('');
   const verdict = attack.done
     ? leaky
-      ? `<strong>Attack succeeded — against the model.</strong> Timing explains ${pct}% of the variance in |sample| (r = ${last.correlation.toFixed(3)}), and the timing strata alone recover the sampler's σ ≈ ${sigma?.toFixed(2) ?? '—'} (true σ = 1.20). Remember what that means here: the timings were computed as <code>820 + (|sample| + 1) × 70 + jitter</code>, so the correlation is recovering a formula this page wrote a moment ago, not a physical leak. The real result it stands in for: Espitau et al. (CCS 2017) turned exactly this class of sampler leakage into full BLISS key recovery — <em>a single</em> execution of strongSwan's signing routine sufficed via branch tracing, as did one electromagnetic trace on an 8-bit microcontroller. The purely statistical form shown here is slower but still cheap: roughly 450 signatures with a perfect cache channel, under 3 500 in practice (Groot Bruinderink et al., CHES 2016).`
-      : `<strong>Attack failed.</strong> After ${last.signaturesObserved} signatures, correlation r = ${last.correlation.toFixed(3)} — statistically nothing${sigma === null ? ', and the timings form a single stratum, so no magnitudes can be read out' : ''}. Constant-time sampling starves the attacker of signal, which is why Falcon specifies its own integer sampler as isochronous (§3.9.3).`
-    : `Observing… ${last.signaturesObserved} signatures (${last.samplesObserved.toLocaleString()} sampler timings) so far. Correlation r = ${last.correlation.toFixed(3)}.`;
+      ? `<strong>The model assigns magnitude-dependent timings.</strong> The linear fit explains ${pct}% of the variance in the model’s known sample magnitudes (r = ${last.correlation.toFixed(3)}). The synthetic timings give a scale estimate of ${sigma?.toFixed(2) ?? 'unavailable'} (Gaussian input scale 1.20 before rounding). These figures describe the model.`
+      : `<strong>The model assigns timings independently of magnitude.</strong> After ${last.samplesObserved.toLocaleString()} synthetic samples, the measured correlation within this simulated data is r = ${last.correlation.toFixed(3)}. Random variation can produce a nonzero sample correlation.${sigma === null ? ' The simulation produced no scale estimate.' : ''}`
+    : `Generated ${last.samplesObserved.toLocaleString()} synthetic samples so far. Sample correlation r = ${last.correlation.toFixed(3)}.`;
   return `
     <div class="attack-block">
       <div class="attack-meter-row">
-        <span class="attack-meter-label">Secret-distribution leakage (r²)</span>
-        <div class="attack-meter" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-label="Fraction of sample magnitude variance recovered from timing alone">
+        <span class="attack-meter-label">Squared sample correlation (r²)</span>
+        <div class="attack-meter" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-label="Squared correlation between synthetic timing and known sample magnitude as a percentage">
           <div class="attack-meter-fill ${leaky ? 'miss' : 'hit'}" style="width:${pct}%"></div>
         </div>
         <span class="attack-meter-pct mono">${pct}%</span>
       </div>
-      <div class="attack-spark" role="img" aria-label="Leakage versus number of observed signatures">${sparkline}</div>
+      <div class="attack-spark" role="img" aria-label="Squared correlation as the synthetic sample count grows">${sparkline}</div>
       <p class="small-note">${verdict}</p>
     </div>
   `;
@@ -543,13 +543,13 @@ export function renderApp(root: HTMLElement): void {
             <h1 class="cl-hero-title">Falcon Seal</h1>
             <p class="cl-hero-sub">FN-DSA · FIPS 206 (in development) · NTRU-lattice signatures</p>
             <p class="cl-hero-desc">
-              Explore the NTRU short-basis trapdoor: sample a short signature vector for a hashed challenge, verify by norm bound and public recomputation, and watch a timing attack leak a non-constant-time Gaussian sampler.
+              Explore the NTRU short-basis trapdoor, compare synthetic sampler timings, and sign and verify a message with Falcon-1024 in WebAssembly.
             </p>
           </div>
           <aside class="cl-hero-why" aria-label="Why it matters">
             <span class="cl-hero-why-label">WHY IT MATTERS</span>
             <p class="cl-hero-why-text">
-              Falcon produces the most compact signatures of the algorithms NIST selected for post-quantum signatures, so it fits where certificates and firmware updates are tight — but it is not a published standard yet: FIPS 206 (FN-DSA) is still in development, while ML-DSA (FIPS 204) and SLH-DSA (FIPS 205) are final. And Falcon's Gaussian sampler must run in constant time — a leaky one hands attackers the private key.
+              Falcon produces the most compact signatures of the algorithms NIST selected for post-quantum signatures, so it fits where certificates and firmware updates are tight — but it is not a published standard yet: FIPS 206 (FN-DSA) is still in development, while ML-DSA (FIPS 204) and SLH-DSA (FIPS 205) are final. Falcon implementations must protect signing from side channels. What timing can reveal depends on the implementation and the measurements.
             </p>
           </aside>
         </header>
@@ -819,12 +819,12 @@ ${escapeHtml(state.message)}</textarea>
         <div id="timing-viz" class="timing-viz" aria-live="polite">
           ${renderTimingHistogram([])}
         </div>
-        <h3>Now run the attack</h3>
+        <h3>Compare timing and sample magnitude</h3>
         <p>
           The histogram shows the synthetic timing values for the selected formula. The comparison below correlates those values with the sample magnitudes already known to the simulator. Try both modes to see how adding a magnitude-dependent term changes the model.
         </p>
         <div class="actions">
-          <button id="attack-btn" class="btn alt" type="button" aria-label="Attack: observe 200 signatures and simulate a timing attack over them">Attack: observe 200 signatures</button>
+          <button id="attack-btn" class="btn alt" type="button">Compare 25,600 synthetic samples</button>
         </div>
         <div id="attack-viz" class="timing-viz" aria-live="polite">
           ${renderAttack()}

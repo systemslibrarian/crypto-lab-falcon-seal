@@ -509,7 +509,7 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
 
     await page.locator('#attack-btn').click();
     await expect(page.locator('#attack-viz')).toContainText(
-      mode === 'leaky' ? 'Attack succeeded' : 'Attack failed',
+      mode === 'leaky' ? 'The model assigns magnitude-dependent timings' : 'The model assigns timings independently of magnitude',
       { timeout: 180_000 }
     );
     await expect(page.locator('#attack-viz .attack-meter-fill').first()).toBeVisible();

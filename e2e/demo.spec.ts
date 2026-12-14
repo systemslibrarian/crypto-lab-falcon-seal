@@ -77,12 +77,12 @@ test('full demo flow in a real browser, including the WASM panel', async ({ page
   await page.locator('#sample-btn').click();
   await expect(page.locator('.histo')).toBeVisible();
   await page.locator('#attack-btn').click();
-  await expect(page.locator('#attack-viz')).toContainText('Attack failed', { timeout: 60_000 });
+  await expect(page.locator('#attack-viz')).toContainText('The model assigns timings independently of magnitude', { timeout: 60_000 });
 
   // ...and succeeds against the leaky sampler.
   await page.locator('input[name="sampler-mode"][value="leaky"]').check();
   await page.locator('#attack-btn').click();
-  await expect(page.locator('#attack-viz')).toContainText('Attack succeeded', { timeout: 60_000 });
+  await expect(page.locator('#attack-viz')).toContainText('The model assigns magnitude-dependent timings', { timeout: 60_000 });
 
   // Quiz scoring persists.
   await page.locator('.quiz[data-quiz-id="q1"] .quiz-option[data-correct="true"]').click();

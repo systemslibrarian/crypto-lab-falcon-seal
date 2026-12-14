@@ -114,7 +114,7 @@ describe('UI smoke test (jsdom)', () => {
     document.getElementById('sample-btn')?.click();
     await waitFor(() => document.querySelector('.histo') !== null);
     document.getElementById('attack-btn')?.click();
-    await waitFor(() => text('attack-viz').includes('Attack'), 30000);
+    await waitFor(() => text('attack-viz').includes('The model assigns'), 30000);
 
     // Quiz: answer the first question correctly, score persists to localStorage.
     const correctOption = document.querySelector<HTMLButtonElement>('.quiz[data-quiz-id="q1"] .quiz-option[data-correct="true"]');
