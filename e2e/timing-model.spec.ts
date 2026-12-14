@@ -107,3 +107,22 @@ test('timing model labels synthetic values in the lesson and guided tour', async
   await expect(heading).toHaveText('What the timing model establishes');
   await expect(tour).toContainText('branch tracing and electromagnetic measurements');
 });
+
+test('sampler timing wording scopes the correlation to the model', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 850 });
+  await page.goto('./#panel-5');
+  const scope = page.locator('#sampler-timing-scope');
+  await expect(scope).toContainText('What real timings reveal depends on the implementation and the measurement setup');
+  await expect(scope).toContainText('does not establish coefficient or key recovery');
+  await expect(scope.getByRole('link', { name: 'Falcon v1.2, §2.7.2' })).toHaveAttribute('href', 'https://falcon-sign.info/falcon.pdf#page=20');
+
+  const panel = page.locator('#panel-5');
+  for (const mode of ['Constant-time timing model', 'Leaky (time ∝ |sample|)']) {
+    await panel.getByRole('radio', { name: mode, exact: true }).check();
+    await page.locator('#sample-btn').press('Enter');
+    await expect(panel.getByRole('img', { name: 'Simulated timing histogram' })).toBeVisible();
+  }
+  const result = await new AxeBuilder({ page }).include('#sampler-timing-scope').include('#timing-viz')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(result.violations).toEqual([]);
+});
