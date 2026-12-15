@@ -1,10 +1,10 @@
 {
-  "capturedFrom": "Production candidate at main 9edc643db49af3dcc1aff9f8ecea693f7ec4d8fd plus synthetic timing wording. Direct comparison with checksum-verified Pages 49280097875 confirms only intended visible timing wording changed. Existing research-note exclusions retained. The older d8ffb4c fixture is retained below.",
-  "capturedAt": "2026-12-14",
-  "sha256": "94dbc670fe179a320e2251e5806601d5c67060f0279883eb8d68cd404f0432ca",
-  "length": 29234,
-  "textContentSha256": "221f5b7a059237989f435062c785c45f2dbe6832772776db9a6170b2aca03552",
-  "textContentLength": 32759,
+  "capturedFrom": "Checksum-verified Pages 49351928123 with two reviewed Panel 3 wording edits. Matched the original visible and full text except for those two passages. Existing research exclusions and earlier captures are retained.",
+  "capturedAt": "2026-12-15",
+  "sha256": "312544040714fe181703f1c73efe2907901e0c312dad3e7186a205d599bed448",
+  "length": 29322,
+  "textContentSha256": "d87bbbe09e98a40afd64cff7dc7c88dbe2c7d4c5ca7e878fa535cec07633bc1a",
+  "textContentLength": 32847,
   "priorPublic": {
     "commit": "82558ae1e649f582961dda34689c172a51486fd4",
     "run": "49280097875",
@@ -20,5 +20,15 @@
     "length": 28994,
     "textContentSha256": "5ad181bd172c80a206cf6cbd70122768be466f6c1ecaebac49df8087dd672b7a",
     "textContentLength": 32519
+  },
+  "priorScope": {
+    "capturedFrom": "Production candidate at main 9edc643db49af3dcc1aff9f8ecea693f7ec4d8fd plus synthetic timing wording. Direct comparison with checksum-verified Pages 49280097875 confirms only intended visible timing wording changed. Existing research-note exclusions retained. The older d8ffb4c fixture is retained below.",
+    "capturedAt": "2026-12-14",
+    "sha256": "94dbc670fe179a320e2251e5806601d5c67060f0279883eb8d68cd404f0432ca",
+    "length": 29234,
+    "textContentSha256": "221f5b7a059237989f435062c785c45f2dbe6832772776db9a6170b2aca03552",
+    "textContentLength": 32759,
+    "commit": "c14099aa62e2d6b969ed22cc41acb1d5c1e9251c",
+    "run": "49351928123"
   }
 }

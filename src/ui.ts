@@ -675,7 +675,7 @@ ${escapeHtml(state.message)}</textarea>
           <strong>In this demo, signing does not do that.</strong> <code>signFalconIllustrative</code> samples s from a centred Gaussian and loops only until ‖s‖² falls under the bound — c is not an input to the sampler, and the private key (f, g) is never read. The message is bound afterwards, by publishing the digest of u = h·s − c. A passing classroom verdict establishes that the digest matched and the vector was short. It gives no evidence that a private key was involved. The <strong>Forge like a pro</strong> button in the Forgery playground proves it. This is not fixable by editing the sampler alone: this build's keygen produces only (f, g, h), never computes the completion (F, G), and has no fast-Fourier sampler over a completed basis.
         </p>
         <p>
-          <strong>What the verifier actually does here:</strong> (1) re-derive c from message + nonce + h, (2) recompute u = h·s − c and check its digest matches the one in the signature, and (3) <em>check ‖s‖² is below the rejection bound</em>. Both checks must pass. If you change only the message, the recomputed digest can fail while the norm stays the same because the stored vector <code>s</code> is unchanged. In <a href="https://falcon-sign.info/falcon.pdf#page=45">Falcon v1.2 §3.10</a>, the verifier reconstructs <code>s₁ = c − s₂·h</code> from the message-derived challenge and measures the norm of the pair <code>(s₁, s₂)</code>.
+          <strong>What the verifier actually does here:</strong> (1) re-derive c from message + nonce + h, (2) recompute u = h·s − c and check its digest matches the one in the signature, and (3) <em>check ‖s‖² is at most the rejection bound</em>. Both checks must pass. If you change only the message, the recomputed digest can fail while the norm stays the same because the stored vector <code>s</code> is unchanged. In <a href="https://falcon-sign.info/falcon.pdf#page=45">Falcon v1.2 §3.10</a>, the verifier reconstructs <code>s₁ = c − s₂·h</code> from the message-derived challenge and measures the norm of the pair <code>(s₁, s₂)</code>.
         </p>
         <p class="warning" role="note" aria-label="Implementation warning">
           <strong>Implementation warning:</strong> the Gaussian sampler <em>must</em> be constant-time in production — see Panel 5 for an interactive demonstration of why.
@@ -687,7 +687,7 @@ ${escapeHtml(state.message)}</textarea>
 
         <h3>Forgery playground</h3>
         <p>
-          In real Falcon, a signature must be a <strong>short</strong> vector that <strong>satisfies the verification equation</strong> s₁ + s₂·h = c — and finding a short solution without the trapdoor is the hard lattice problem. Probe both requirements, and then find this demo's own weak spot:
+          In real Falcon, a signature must be a <strong>short</strong> vector that <strong>satisfies the verification equation</strong> s₁ + s₂·h = c — and finding a short solution without the trapdoor is the hard lattice problem. The playground below checks an illustrative digest and a norm. Its results apply to the classroom model. Panel 6 runs genuine Falcon-1024 verification.
         </p>
         <div class="actions">
           <button id="forge-btn" class="btn alt" type="button" aria-label="Try to forge (random s): attempt a forgery with a random signature vector">Try to forge (random s)</button>
@@ -1420,7 +1420,7 @@ function bindEvents(root: HTMLElement): void {
   const flipBtn = root.querySelector<HTMLButtonElement>('#flip-btn');
   flipBtn?.addEventListener('click', async () => {
     if (!state.keyPair || !state.signResult) {
-      setStatus('forge-info', 'Sign a message first, then flip a coefficient of the real signature.', 'warn');
+      setStatus('forge-info', 'Create a classroom signature in Panel 3 before changing one of its coefficients.', 'warn');
       return;
     }
     const { signature, index } = flipSignatureCoefficient(state.signResult.signature);

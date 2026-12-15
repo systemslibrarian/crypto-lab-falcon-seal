@@ -1,6 +1,22 @@
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
+test('the playground and its missing-signature message identify the classroom model', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 840 });
+  await page.goto('./#panel-3');
+  const panel = page.locator('#panel-3');
+  await expect(panel).toContainText('Its results apply to the classroom model');
+  await expect(panel).toContainText('Panel 6 runs genuine Falcon-1024 verification');
+  await expect(panel).toContainText('is at most the rejection bound');
+  await panel.locator('#flip-btn').press('Enter');
+  const status = panel.locator('#forge-info');
+  await expect(status).toContainText('Create a classroom signature in Panel 3');
+  await expect(status).toHaveAttribute('aria-live', 'polite');
+  const axe = await new AxeBuilder({ page }).include('#forge-info')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(axe.violations).toEqual([]);
+});
+
 test('the latest Falcon message check owns the visible verdict', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 840 });
   await page.goto('.');
