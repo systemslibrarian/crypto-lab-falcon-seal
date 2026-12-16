@@ -1052,6 +1052,7 @@ function bindEvents(root: HTMLElement): void {
     input.addEventListener('change', () => {
       const next = input.value as FalconParameterSetName;
       if (next === state.parameterSetName) return;
+      const restoreFocus = input === document.activeElement;
       keyRevision++;
       messageRevision++;
       pasteRevision++;
@@ -1061,6 +1062,9 @@ function bindEvents(root: HTMLElement): void {
       state.verifyResult = null;
       state.signedMessage = '';
       renderApp(root);
+      if (restoreFocus) {
+        root.querySelector<HTMLInputElement>('input[name="paramset"]:checked')?.focus({ preventScroll: true });
+      }
     });
   });
 
