@@ -776,7 +776,7 @@ ${escapeHtml(state.message)}</textarea>
         </p>
         <p id="falcon-proof-scope" class="warning" role="note"><strong>Falcon proof boundary — checked 29 November 2026.</strong> Fouque et al. explain that the original GPV-style proof does not carry over to legacy Falcon as claimed. Their random-oracle proof is for the conservatively modified <strong>Falcon+</strong> design incorporated into the forthcoming standard: UF-CMA is tied to multi-target R-ISIS and SUF-CMA also to R-SPISIS, conditionally assuming those tailored problems are as hard as SIS. Under that assumption, the paper reports 113 bits for Falcon+-512 with at most 2<sup>64</sup> signing queries, 119 bits with 2<sup>58</sup>, and 256 bits for Falcon+-1024. These are conditional proof bounds, not measurements of this lesson. <a href="https://eprint.iacr.org/2024/1769" target="_blank" rel="noopener">A Closer Look at Falcon, ePrint 2024/1769</a>.</p>
         <p class="warning">
-          <strong>Implementation complexity:</strong> Falcon is the hardest of the three to implement correctly. Its Gaussian sampler is subtle, requires constant-time execution, and has known side-channel pitfalls. ML-DSA's uniform rejection sampling is simpler. SLH-DSA is conceptually involved (hypertree) but has no sampler timing issues.
+          <strong>Implementation complexity:</strong> Falcon uses a discrete Gaussian sampler whose timing needs careful evaluation. ML-DSA uses a different sampling and rejection procedure. SLH-DSA uses hashing and a hypertree in place of a Gaussian sampler. Each implementation needs its own timing assessment.
         </p>
         ${renderQuiz(quizzes.q4)}
       </section>

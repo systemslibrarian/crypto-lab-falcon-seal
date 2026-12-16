@@ -1,10 +1,18 @@
 {
-  "capturedFrom": "Checksum-verified Pages 49351928123 with two reviewed Panel 3 wording edits. Matched the original visible and full text except for those two passages. Existing research exclusions and earlier captures are retained.",
-  "capturedAt": "2026-12-15",
-  "sha256": "312544040714fe181703f1c73efe2907901e0c312dad3e7186a205d599bed448",
-  "length": 29322,
-  "textContentSha256": "d87bbbe09e98a40afd64cff7dc7c88dbe2c7d4c5ca7e878fa535cec07633bc1a",
-  "textContentLength": 32847,
+  "capturedFrom": "Checksum-verified Pages 49728448500 with the reviewed implementation-complexity paragraph updated.",
+  "capturedAt": "2026-12-16",
+  "sha256": "acb7f87afedb890067427cead62cc88fa5e1da01970818d2d6fd985da2a47703",
+  "length": 29292,
+  "textContentSha256": "27be35b0698cf54a3b5842ec9130877240a3a347dfe4dd67ecc8c6a0b31945fb",
+  "textContentLength": 32817,
+  "priorImplementationComparison": {
+    "capturedFrom": "Checksum-verified Pages 49351928123 with two reviewed Panel 3 wording edits. Matched the original visible and full text except for those two passages. Existing research exclusions and earlier captures are retained.",
+    "capturedAt": "2026-12-15",
+    "sha256": "312544040714fe181703f1c73efe2907901e0c312dad3e7186a205d599bed448",
+    "length": 29322,
+    "textContentSha256": "d87bbbe09e98a40afd64cff7dc7c88dbe2c7d4c5ca7e878fa535cec07633bc1a",
+    "textContentLength": 32847
+  },
   "priorPublic": {
     "commit": "82558ae1e649f582961dda34689c172a51486fd4",
     "run": "49280097875",

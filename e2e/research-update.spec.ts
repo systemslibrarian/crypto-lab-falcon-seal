@@ -33,6 +33,9 @@ test('proof and FFO notes preserve their source boundaries', async ({ page }) =>
   for (const text of ['unit-cost real arithmetic', 'does not study floating-point approximation or numerical stability', 'does not by itself prove', 'precision budget', 'constant-time behavior', 'side-channel resistance']) {
     await expect(ffo).toContainText(text);
   }
+  const comparison = page.locator('#panel-4 p.warning').filter({ hasText: 'Implementation complexity:' });
+  await expect(comparison).toContainText('SLH-DSA uses hashing and a hypertree');
+  await expect(comparison).toContainText('Each implementation needs its own timing assessment.');
 });
 
 test('FALCON-PARE distinguishes profiling from the target trace', async ({ page }) => {
