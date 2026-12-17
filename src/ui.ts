@@ -308,18 +308,19 @@ function renderTimingHistogram(samples: TimingSample[]): string {
 function renderChallengeStrip(): string {
   const sig = state.signResult?.signature;
   if (!sig) return '';
-  const buckets = 96;
-  const bucketSize = Math.ceil(sig.n / buckets);
+  const buckets = Math.min(96, sig.n);
   const cells: string[] = [];
+  let weight = 0;
   for (let b = 0; b < buckets; b += 1) {
-    const start = b * bucketSize;
-    const end = Math.min(sig.n, start + bucketSize);
+    const start = Math.floor(b * sig.n / buckets);
+    const end = Math.floor((b + 1) * sig.n / buckets);
     let pos = 0;
     let neg = 0;
     for (let i = start; i < end; i += 1) {
       if (sig.challengePoly[i] > 0) pos += 1;
       else if (sig.challengePoly[i] < 0) neg += 1;
     }
+    weight += pos + neg;
     const cls = pos > 0 && neg > 0 ? 'mixed' : pos > 0 ? 'pos' : neg > 0 ? 'neg' : 'zero';
     cells.push(`<div class="c-cell ${cls}" title="indices ${start}–${end - 1}: +${pos} / −${neg}"></div>`);
   }
@@ -327,8 +328,8 @@ function renderChallengeStrip(): string {
   return `
     <div class="hash-challenge">
       <div class="hash-row"><span class="label">SHA-256(message ‖ nonce ‖ h):</span> <code class="mono">${hashHexShort}</code></div>
-      <div class="label">Challenge polynomial c (n=${sig.n}, weight=40, ±1 sparse):</div>
-      <div class="c-strip" role="img" aria-label="Sparse challenge polynomial coefficients">${cells.join('')}</div>
+      <div class="label">Challenge polynomial c (n=${sig.n}, weight=${weight}, ±1 sparse):</div>
+      <div class="c-strip" role="img" aria-label="Sparse challenge polynomial, ${sig.n} coefficients in ${buckets} groups, ${weight} nonzero">${cells.join('')}</div>
       <div class="c-legend"><span class="swatch pos"></span>+1 &nbsp; <span class="swatch neg"></span>−1 &nbsp; <span class="swatch zero"></span>0</div>
     </div>
   `;
