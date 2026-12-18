@@ -85,7 +85,7 @@ test('full demo flow in a real browser, including the WASM panel', async ({ page
   await expect(page.locator('#attack-viz')).toContainText('The model assigns magnitude-dependent timings', { timeout: 60_000 });
 
   // Quiz scoring persists.
-  await page.locator('.quiz[data-quiz-id="q1"] .quiz-option[data-correct="true"]').click();
+  await page.locator('.quiz[data-quiz-id="signature-size"] .quiz-option[data-correct="true"]').click();
   await expect(page.locator('#quiz-score')).toContainText('Quiz score: 1/5');
 
   // Panel 6: the real Falcon-1024 reference implementation in WebAssembly.

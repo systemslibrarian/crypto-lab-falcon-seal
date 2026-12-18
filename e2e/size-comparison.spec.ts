@@ -1,6 +1,25 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
+test('the size quiz distinguishes retries from the signature encoding', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('falcon-seal-quiz-v1', JSON.stringify({
+    q1: { chosenIdx: 1, correct: true },
+    q2: { chosenIdx: 1, correct: true }
+  })));
+  await page.goto('./#panel-1');
+  const quiz = page.locator('[data-quiz-id="signature-size"]');
+  await expect(page.locator('#quiz-score')).toContainText('Quiz score: 1/5');
+  await expect(quiz).toContainText('What explains the signature sizes compared in Panel 4?');
+  await quiz.getByRole('button', { name: 'The constructions, parameter choices and encodings all matter.' }).press('Enter');
+  const feedback = quiz.locator('[data-quiz-feedback]');
+  await expect(feedback).toContainText('Correct.');
+  await expect(feedback).toContainText('Both signers can reject a candidate and retry.');
+  await expect(feedback).toContainText('Falcon-512 targets category 1 and ML-DSA-44 targets category 2.');
+  await expect(page.locator('#quiz-score')).toContainText('Quiz score: 2/5');
+  const result = await new AxeBuilder({ page }).include('[data-quiz-id="signature-size"]').analyze();
+  expect(result.violations).toEqual([]);
+});
+
 test('benchmarks identify the measured implementation and omit unsourced timings', async ({ page }) => {
   await page.goto('./#panel-4');
   const comparison = page.locator('#panel-4');

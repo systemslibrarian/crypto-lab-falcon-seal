@@ -36,6 +36,7 @@ type UIState = {
   keyPair: FalconKeyPair | null;
   signResult: SignResult | null;
   verifyResult: VerifyResult | null;
+  copyPending: boolean;
   signedMessage: string;
   message: string;
   samplerMode: SamplerMode;
@@ -74,6 +75,7 @@ const state: UIState = {
   keyPair: null,
   signResult: null,
   verifyResult: null,
+  copyPending: false,
   signedMessage: '',
   message: initialMessage(),
   samplerMode: 'constant-time',
@@ -427,20 +429,20 @@ type Quiz = {
 };
 
 const quizzes: Record<string, Quiz> = {
-  q1: {
-    id: 'q1',
-    prompt: 'Why are Falcon signatures smaller than ML-DSA signatures at the same security level?',
+  'signature-size': {
+    id: 'signature-size',
+    prompt: 'What explains the signature sizes compared in Panel 4?',
     options: [
       { text: 'Falcon uses elliptic curves instead of lattices.' },
       {
-        text: 'Falcon samples short vectors directly via Fast Fourier Sampling over an NTRU lattice, with no rejection-sampling inflation step.',
+        text: 'The constructions, parameter choices and encodings all matter.',
         correct: true
       },
       { text: 'Falcon stores signatures using a more efficient text encoding.' },
       { text: 'Falcon truncates signatures to fit a fixed budget.' }
     ],
     explanation:
-      'ML-DSA (Dilithium) uses module lattices and rejection sampling that produces noticeably larger vectors. Falcon’s NTRU trapdoor plus FFT sampling lets it output a short signature vector directly.'
+      'Falcon encodes a short vector from its NTRU trapdoor sampler. ML-DSA encodes a challenge, response and hint. Both signers can reject a candidate and retry. The selected parameters also matter: Falcon-512 targets category 1 and ML-DSA-44 targets category 2.'
   },
   q2: {
     id: 'q2',
@@ -614,7 +616,7 @@ export function renderApp(root: HTMLElement): void {
           ${lattice.svg}
           <p id="lattice-evidence" class="small-note" aria-live="polite" aria-atomic="true">${lattice.caption}</p>
         </div>
-        ${renderQuiz(quizzes.q1)}
+        ${renderQuiz(quizzes['signature-size'])}
       </section>
 
       <section class="panel" id="panel-2" aria-labelledby="p2-title">
@@ -1041,7 +1043,7 @@ function bindEvents(root: HTMLElement): void {
     state.signResult = null;
     state.verifyResult = null;
     clearOutput('#sign-info');
-    clearOutput('#copy-info');
+    if (!state.copyPending) clearOutput('#copy-info');
     clearOutput('#forge-info');
     updateAttempts();
     updateChallenge();
@@ -1235,10 +1237,22 @@ function bindEvents(root: HTMLElement): void {
     }
   };
 
-  const copyInfo = root.querySelector<HTMLElement>('#copy-info');
-  const reportCopy = (copied: boolean, current: boolean, label: string): void => {
-    if (!copyInfo?.isConnected) return;
+  const setCopyPending = (pending: boolean): void => {
+    state.copyPending = pending;
+    root.querySelectorAll('#copy-btn, #share-btn').forEach((button) => {
+      if (pending) button.setAttribute('aria-disabled', 'true');
+      else button.removeAttribute('aria-disabled');
+    });
+    if (pending) setStatus('copy-info', 'Copying…', 'warn');
+  };
+  if (state.copyPending) setCopyPending(true);
+
+  const copyWithFeedback = async (text: string, isCurrent: () => boolean, label: string): Promise<void> => {
+    setCopyPending(true);
+    const copied = await copyText(text);
+    setCopyPending(false);
     if (copied) {
+      const current = isCurrent();
       setStatus('copy-info', current ? `${label} copied.` : `${label} for an earlier message copied.`, current ? 'ok' : 'warn');
     } else {
       setStatus('copy-info', `The browser blocked copying. ${label} was not copied.`, 'bad');
@@ -1246,6 +1260,7 @@ function bindEvents(root: HTMLElement): void {
   };
 
   copyBtn?.addEventListener('click', async () => {
+    if (state.copyPending) return;
     const signed = state.signResult;
     if (!signed) {
       setStatus('copy-info', 'Sign a message first, then copy.', 'warn');
@@ -1258,17 +1273,15 @@ function bindEvents(root: HTMLElement): void {
       signed.finalSquaredNorm,
       state.keyPair?.publicKey
     );
-    clearOutput('#copy-info');
-    reportCopy(await copyText(json), state.signResult === signed, 'Signature JSON');
+    await copyWithFeedback(json, () => state.signResult === signed, 'Signature JSON');
   });
 
   const shareBtn = root.querySelector<HTMLButtonElement>('#share-btn');
   shareBtn?.addEventListener('click', async () => {
+    if (state.copyPending) return;
     const message = msgInput?.value ?? state.message;
-    const revision = messageRevision;
     const url = `${window.location.origin}${window.location.pathname}#m=${encodeShareMessage(message)}`;
-    clearOutput('#copy-info');
-    reportCopy(await copyText(url), revision === messageRevision, 'Share link');
+    await copyWithFeedback(url, () => state.message === message, 'Share link');
   });
 
   sampleBtn?.addEventListener('click', () => {

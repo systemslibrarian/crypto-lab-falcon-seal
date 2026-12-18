@@ -122,6 +122,38 @@ test('Falcon copy controls report a refused clipboard and keep stable labels', a
   expect(axe.violations.map(({ id }) => id)).toEqual([]);
 });
 
+test('Falcon announces an earlier copied link after the signing panel is rebuilt', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: {
+        writeText: async (value: string) => {
+          const body = document.body;
+          body.dataset.copyAttempts = String(Number(body.dataset.copyAttempts || 0) + 1);
+          body.dataset.classroomLink = value;
+          await new Promise<void>(resolve =>
+            window.addEventListener('finish-classroom-copy', () => resolve(), { once: true }));
+        }
+      }
+    });
+  });
+  await page.goto('./#panel-3');
+  const message = page.locator('#message-input');
+  const share = page.locator('#share-btn');
+  const status = page.locator('#copy-info');
+  await message.fill('Earlier classroom message');
+  await share.press('Enter');
+  await expect(page.locator('body')).toHaveAttribute('data-copy-attempts', '1');
+  await message.fill('Current classroom message');
+  await page.locator('input[name="paramset"][value="Falcon-1024"]').check();
+  await expect(share).toHaveAttribute('aria-disabled', 'true');
+  await share.press('Enter');
+  await expect(page.locator('body')).toHaveAttribute('data-copy-attempts', '1');
+  await page.evaluate(() => window.dispatchEvent(new Event('finish-classroom-copy')));
+  await expect(status).toContainText('Share link for an earlier message copied.');
+  await expect(status).toHaveAttribute('role', 'status');
+  await expect(share).toBeEnabled();
+});
+
 test('message-only change rejects the digest and keeps the illustrative norm', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 840 });
   await page.goto('.');

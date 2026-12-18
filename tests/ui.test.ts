@@ -117,10 +117,10 @@ describe('UI smoke test (jsdom)', () => {
     await waitFor(() => text('attack-viz').includes('The model assigns'), 30000);
 
     // Quiz: answer the first question correctly, score persists to localStorage.
-    const correctOption = document.querySelector<HTMLButtonElement>('.quiz[data-quiz-id="q1"] .quiz-option[data-correct="true"]');
+    const correctOption = document.querySelector<HTMLButtonElement>('.quiz[data-quiz-id="signature-size"] .quiz-option[data-correct="true"]');
     correctOption?.click();
     await waitFor(() => text('quiz-score').includes('Quiz score: 1/5'));
-    expect(localStorage.getItem('falcon-seal-quiz-v1')).toContain('q1');
+    expect(localStorage.getItem('falcon-seal-quiz-v1')).toContain('signature-size');
   }, 120000);
   it('qualifies Falcon signature sizes as variable-length and leaves the fixed ones bare', async () => {
     const { renderApp } = await import('../src/ui');
