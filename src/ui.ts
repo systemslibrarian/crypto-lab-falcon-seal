@@ -248,9 +248,9 @@ function renderComparisonBars(): string {
 function renderVisceralSize(): string {
   const encoder = new TextEncoder();
   const msgBytes = encoder.encode(state.message || '').length;
-  const items: { label: string; sigBytes: number; approx?: string }[] = [
-    { label: 'Falcon-512', sigBytes: 666, approx: 'padded; raw is variable and ran 647–664 over 20,000 signatures' },
-    { label: 'Falcon-1024', sigBytes: 1280, approx: 'padded; raw is variable and can exceed it — 1,259–1,284 over 20,000 signatures' },
+  const items: { label: string; sigBytes: number; paddedNote?: string }[] = [
+    { label: 'Falcon-512', sigBytes: 666, paddedNote: 'Raw signatures vary in length: 647–664 B over 20,000 signatures' },
+    { label: 'Falcon-1024', sigBytes: 1280, paddedNote: 'Raw signatures vary in length and can exceed the padded size: 1,259–1,284 B over 20,000 signatures' },
     { label: 'ML-DSA-44', sigBytes: 2420 },
     { label: 'ML-DSA-87', sigBytes: 4627 },
     { label: 'SLH-DSA-128s', sigBytes: 7856 }
@@ -269,7 +269,7 @@ function renderVisceralSize(): string {
           <div class="vsize-strip">
             <div class="vsize-msg" style="width:${msgPct}%" title="${msgBytes} B message"></div>
             <div class="vsize-sig" style="width:${sigPct}%" title="${it.sigBytes} B signature"></div>
-            <span class="vsize-label"${it.approx ? ` title="Falcon signature: ${it.approx}"` : ''}>${msgBytes} B msg · ${it.approx ? '≈' : ''}${it.sigBytes} B sig</span>
+            <span class="vsize-label"${it.paddedNote ? ` title="${it.paddedNote}"` : ''}>${msgBytes} B msg · ${it.sigBytes} B ${it.paddedNote ? 'padded ' : ''}sig</span>
           </div>
         </div>
       `;

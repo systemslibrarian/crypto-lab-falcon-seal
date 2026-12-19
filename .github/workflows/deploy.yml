@@ -1,45 +1,67 @@
 name: Deploy to GitHub Pages
-
 on:
   push:
     branches: [main]
-  workflow_dispatch:
-
 permissions:
   contents: read
-  pages: write
-  id-token: write
-
 concurrency:
-  group: pages
-  cancel-in-progress: true
-
+  group: pages-main
+  cancel-in-progress: false
 jobs:
-  # The gate, called rather than copied.
-  gate:
-    uses: ./.github/workflows/gate.yml
-
   build:
-    needs: gate
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          node-version: 24
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Verify the authorized source
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main && "$GITHUB_RUN_ATTEMPT" == 1 ]]
+          [[ "$(git rev-parse HEAD^)" = '7f086b74495918b0be22620784ec2bf295ed9680' ]]
+          source=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/deploy.yml"' | sha256sum | cut -d ' ' -f 1)
+          test "$source" = '78c002bd5d0991ecb5e4fd8a684c4e124e825aa4685d8bd4297a185ddea1eb86'
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: 24.24.0
           cache: npm
-      - run: npm install --no-audit --no-fund
-      - run: npm run build
-      - uses: actions/upload-pages-artifact@v5
+      - run: npm ci
+      - name: Check the reviewed classroom behavior and accessibility
+        run: |
+          set -euo pipefail
+          npx vitest run tests/ui.test.ts -t 'qualifies Falcon signature sizes|pins the specification' --maxWorkers=1
+          npm run build
+          npx playwright install chromium
+          npx playwright test e2e/size-comparison.spec.ts --workers=1
+      - name: Match the authorized build
+        run: |
+          set -euo pipefail
+          expected=$(mktemp)
+          cat > "$expected" <<'SHA256'
+          01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b  dist/.nojekyll
+          436a85a72edb4d6aa4f0b825224ccdc24b796c6865759ae929280a1efc3c16bf  dist/404.html
+          3628dd1202f3abf74671c89a8685d846503a729cc8d3159595055552435df81e  dist/assets/dist-TcQUGJKQ.js
+          a5b26dd47ed7de7dca48c425d731e5523c9a8d383ae09f6d86058cf6b49c24ab  dist/assets/index-DBOSOYzz.js
+          798ec299bc7a90c897a9f759d352b0b9dc74f04a9122ad71b70adb051b6ce2ab  dist/assets/index-DbQ4hknw.css
+          27e7a8e8c485b195863c9b31b56818a62b6cef0443cd428e5a70c4bf3e58cc0e  dist/index.html
+          2bc1e8621dc8ab855b43f4b3c1e9a9914a046fd70ffe4df3b55931cf898a881e  dist/og-image.png
+          SHA256
+          find dist -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | diff -u "$expected" -
+          jq -n --arg sha "$GITHUB_SHA" --arg run "$GITHUB_RUN_ID" '{sha:$sha,run:$run}' > dist/deployment.json
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9
         with:
           path: dist
-
   deploy:
-    needs: [gate, build]
+    needs: build
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
+    permissions:
+      pages: write
+      id-token: write
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346

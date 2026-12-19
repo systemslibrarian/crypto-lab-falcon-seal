@@ -38,12 +38,14 @@ test('benchmarks identify the measured implementation and omit unsourced timings
   expect(results.violations).toEqual([]);
 });
 
-test('the size ratio uses exact UTF-8 bytes and an empty message has no ratio', async ({ page }) => {
+test('the size ratio uses exact UTF-8 bytes and identifies the padded Falcon sizes', async ({ page }) => {
   await page.goto('./#panel-4');
   const message = page.getByRole('textbox', { name: 'Message to sign', exact: true });
   const row = page.locator('#vsize-block .vsize-row').filter({ hasText: 'Falcon-512' });
   await message.fill('é📚');
-  await expect(row).toContainText('6 B msg');
+  await expect(row.locator('.vsize-label')).toHaveText('6 B msg · 666 B padded sig');
+  await expect(page.locator('#vsize-block .vsize-row').filter({ hasText: 'Falcon-1024' }).locator('.vsize-label'))
+    .toHaveText('6 B msg · 1280 B padded sig');
   await expect(row).toContainText('111.0× your message');
   await message.fill('');
   await expect(row).toContainText('0 B msg');
