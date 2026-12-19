@@ -137,3 +137,21 @@ test('Falcon published private key sizes describe the encoded key', async ({ pag
   await expect(output).toContainText('stores f, g and F, with G reconstructed when needed');
   await expect(output).toContainText('(f, g) 2048 B');
 });
+
+test('shared classroom text matches the bytes signed by real Falcon', async ({ page }) => {
+  const shared = '\r\nA\u0000é📚\rZ';
+  const expected = '\nA\u0000é📚\nZ';
+  await page.goto('./#m=' + Buffer.from(shared).toString('base64url'));
+  const message = page.getByRole('textbox', { name: 'Message to sign', exact: true });
+  const output = page.locator('#real-falcon-info');
+  await expect(message).toHaveValue(expected);
+  await expect(message).toHaveAccessibleDescription(/represents line breaks as LF/);
+  await page.locator('#real-falcon-btn').press('Enter');
+  await expect(output.getByText('✅ valid', { exact: true })).toBeVisible({ timeout: 60_000 });
+  await expect(output.locator('caption')).toContainText(`${Buffer.byteLength(expected)}-byte message`);
+  await expect(output.getByTestId('signature-buffer-bytes')).toHaveText('1332 B');
+
+  await page.locator('input[name="paramset"][value="Falcon-1024"]').check();
+  await expect(message).toHaveValue(expected);
+  await expect(output).toBeEmpty();
+});

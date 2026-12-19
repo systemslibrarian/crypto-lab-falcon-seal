@@ -57,7 +57,8 @@ function initialMessage(): string {
     const m = new URLSearchParams(window.location.hash.slice(1)).get('m');
     if (m === null) return DEFAULT_MESSAGE;
     const bytes = Uint8Array.from(atob(m.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
-    return new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes);
+    // Match the textarea API, which represents pasted and typed line breaks as LF.
+    return new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes).replace(/\r\n?/g, '\n');
   } catch {
     return DEFAULT_MESSAGE;
   }
@@ -659,8 +660,7 @@ export function renderApp(root: HTMLElement): void {
         <h2 id="p3-title">Panel 3 — Illustrative Signing and Verification</h2>
         <form id="sign-form" class="form" aria-label="Sign and verify form">
           <label for="message-input">Message</label>
-          <textarea id="message-input" rows="5" required aria-label="Message to sign">
-${escapeHtml(state.message)}</textarea>
+          <textarea id="message-input" rows="5" required aria-label="Message to sign" aria-describedby="message-sharing-note"></textarea>
           <div class="actions">
             <button id="sign-btn" class="btn" type="submit" aria-label="Sign message with illustrative Falcon flow">Sign</button>
             <button id="verify-btn" class="btn alt" type="button" aria-label="Verify current signature">Verify</button>
@@ -669,7 +669,7 @@ ${escapeHtml(state.message)}</textarea>
             <button id="share-btn" class="btn alt" type="button" aria-label="Copy share link: a shareable link that preloads this message">Copy share link</button>
           </div>
         </form>
-        <p class="small-note">Both copy options include the message text. Share only fictional classroom examples.</p>
+        <p class="small-note" id="message-sharing-note">The message field represents line breaks as LF. Both copy options include the message text. Share only fictional classroom examples.</p>
         <p id="copy-info" class="output" role="status" aria-live="polite"></p>
         <p>
           <strong>In real Falcon:</strong> the signer hashes the message with a fresh nonce into a challenge polynomial c whose every coefficient is uniform mod q — HashToPoint, spec v1.2 §3.7 Algorithm 3; it is <em>not</em> sparse, and the weight-40 ±1 c this demo draws is a demo choice — and then uses the trapdoor basis (f, g, F, G) to sample a <em>short</em> pair (s₁, s₂) that satisfies the fixed equation s₁ + s₂·h = c. The challenge dictates what s must satisfy; finding a short solution to it without the trapdoor is the hard lattice problem.
@@ -1024,6 +1024,7 @@ function bindEvents(root: HTMLElement): void {
   const tamperBtn = root.querySelector<HTMLButtonElement>('#tamper-btn');
   const copyBtn = root.querySelector<HTMLButtonElement>('#copy-btn');
   const msgInput = root.querySelector<HTMLTextAreaElement>('#message-input');
+  if (msgInput) msgInput.value = state.message;
   const sampleBtn = root.querySelector<HTMLButtonElement>('#sample-btn');
 
   let keyRevision = 0;
