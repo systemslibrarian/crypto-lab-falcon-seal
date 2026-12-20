@@ -1,10 +1,10 @@
 {
-  "capturedFrom": "Checksum-verified Pages 49728448500 with the reviewed implementation-complexity paragraph updated.",
-  "capturedAt": "2026-12-16",
-  "sha256": "acb7f87afedb890067427cead62cc88fa5e1da01970818d2d6fd985da2a47703",
-  "length": 29292,
-  "textContentSha256": "27be35b0698cf54a3b5842ec9130877240a3a347dfe4dd67ecc8c6a0b31945fb",
-  "textContentLength": 32817,
+  "capturedFrom": "Production browser run 50565982925 at 56cb5d03707b. Two browser runs agreed on both hashes and lengths. Reviewed the Q-Day addition to the introduction and intervening edits to the message field, size labels, quiz and classroom strip. Research-note exclusions unchanged.",
+  "capturedAt": "2026-12-19",
+  "sha256": "87405f508acdfc850fac23a6e8fcced1bb4c2e70c6bca5a63fde868e0abb3b75",
+  "length": 29393,
+  "textContentSha256": "e1fee4f48af08a73e62a94e949c63e6615fc792c83a5a63b5889ed92ecd6bc8e",
+  "textContentLength": 32853,
   "priorImplementationComparison": {
     "capturedFrom": "Checksum-verified Pages 49351928123 with two reviewed Panel 3 wording edits. Matched the original visible and full text except for those two passages. Existing research exclusions and earlier captures are retained.",
     "capturedAt": "2026-12-15",
@@ -38,5 +38,13 @@
     "textContentLength": 32759,
     "commit": "c14099aa62e2d6b969ed22cc41acb1d5c1e9251c",
     "run": "49351928123"
+  },
+  "beforeQDayReview": {
+    "capturedAt": "2026-12-16",
+    "capturedFrom": "Checksum-verified Pages 49728448500 with the reviewed implementation-complexity paragraph updated.",
+    "length": 29292,
+    "sha256": "acb7f87afedb890067427cead62cc88fa5e1da01970818d2d6fd985da2a47703",
+    "textContentLength": 32817,
+    "textContentSha256": "27be35b0698cf54a3b5842ec9130877240a3a347dfe4dd67ecc8c6a0b31945fb"
   }
 }
