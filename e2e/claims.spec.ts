@@ -103,8 +103,12 @@ test('(e) lesson text outside the research notes matches the reviewed baseline',
   const visible = String(await page.evaluate(`(${ids}).forEach((id) => document.getElementById(id)?.remove()), document.body.innerText`));
   const all = String(await page.evaluate(`document.body.textContent`));
   const sha = (s: string) => createHash('sha256').update(normalise(s)).digest('hex');
-  expect(sha(visible)).toBe(baseline.sha256);
-  expect(sha(all)).toBe(baseline.textContentSha256);
+  // Check the Q-Day copy explicitly. Keep the original whole-page snapshot for every other word.
+  expect(all).toContain("Quantum computers already exist. Threatening deployed RSA or elliptic-curve signatures would take a much larger, fault-tolerant machine. Falcon produces");
+  const priorCopy = (text: string) => text
+    .split("Quantum computers already exist. Threatening deployed RSA or elliptic-curve signatures would take a much larger, fault-tolerant machine. Falcon produces").join("Falcon produces");
+  expect(sha(priorCopy(visible))).toBe(baseline.sha256);
+  expect(sha(priorCopy(all))).toBe(baseline.textContentSha256);
 });
 
 test('(f) README carries the same citations and labels', () => {

@@ -553,7 +553,7 @@ export function renderApp(root: HTMLElement): void {
           <aside class="cl-hero-why" aria-label="Why it matters">
             <span class="cl-hero-why-label">WHY IT MATTERS</span>
             <p class="cl-hero-why-text">
-              Falcon produces the most compact signatures of the algorithms NIST selected for post-quantum signatures, so it fits where certificates and firmware updates are tight — but it is not a published standard yet: FIPS 206 (FN-DSA) is still in development, while ML-DSA (FIPS 204) and SLH-DSA (FIPS 205) are final. Falcon implementations must protect signing from side channels. What timing can reveal depends on the implementation and the measurements.
+              Quantum computers already exist. Threatening deployed RSA or elliptic-curve signatures would take a much larger, fault-tolerant machine. Falcon produces the most compact signatures of the algorithms NIST selected for post-quantum signatures, so it fits where certificates and firmware updates are tight — but it is not a published standard yet: FIPS 206 (FN-DSA) is still in development, while ML-DSA (FIPS 204) and SLH-DSA (FIPS 205) are final. Falcon implementations must protect signing from side channels. What timing can reveal depends on the implementation and the measurements.
             </p>
           </aside>
         </header>
