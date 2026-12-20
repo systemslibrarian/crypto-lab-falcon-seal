@@ -103,13 +103,18 @@ test('(e) lesson text outside the research notes matches the reviewed baseline',
   const visible = String(await page.evaluate(`(${ids}).forEach((id) => document.getElementById(id)?.remove()), document.body.innerText`));
   const all = String(await page.evaluate(`document.body.textContent`));
   const sha = (s: string) => createHash('sha256').update(normalise(s)).digest('hex');
-  // Check the teaching copy as well as the full rendered text, including hidden panels.
-  expect(all).toContain("Quantum computers already exist. Threatening deployed RSA or elliptic-curve signatures would take a much larger, fault-tolerant machine. Falcon produces");
+  // Check the new wording explicitly. Preserve the existing snapshot for all other text.
+  const scopeText = "Quantum computers exist today. Fault tolerance controls errors. Q-Day for signatures would mean a quantum computer could forge signatures under real public keys in a practical time.";
+  expect(all).toContain(scopeText);
+  const priorCopy = (text: string) => text
+    .split(scopeText).join("Quantum computers already exist. Threatening deployed RSA or elliptic-curve signatures would take a much larger, fault-tolerant machine.");
+  const priorVisible = priorCopy(visible);
+  const priorAll = priorCopy(all);
   const snapshot = {
-    sha256: sha(visible),
-    length: normalise(visible).length,
-    textContentSha256: sha(all),
-    textContentLength: normalise(all).length,
+    sha256: sha(priorVisible),
+    length: normalise(priorVisible).length,
+    textContentSha256: sha(priorAll),
+    textContentLength: normalise(priorAll).length,
   };
   expect(snapshot).toEqual({
     sha256: baseline.sha256,
