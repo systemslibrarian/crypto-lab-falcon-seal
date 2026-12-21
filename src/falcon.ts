@@ -537,28 +537,37 @@ export function parseSignatureJson(json: string): ParsedSignatureBundle {
   } catch {
     throw new Error('Not valid JSON. Paste the exact output of "Copy as JSON".');
   }
+  if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) {
+    throw new Error('Paste a JSON object from “Copy as JSON”.');
+  }
   const obj = raw as Record<string, unknown>;
-  const scheme = obj.scheme as FalconParameterSetName;
+  const scheme = obj.scheme;
+  if (scheme !== 'Falcon-512' && scheme !== 'Falcon-1024') {
+    throw new Error('Unknown scheme — expected Falcon-512 or Falcon-1024.');
+  }
   const set = PARAMETER_SETS[scheme];
-  if (!set) throw new Error(`Unknown scheme "${String(obj.scheme)}" — expected Falcon-512 or Falcon-1024.`);
   const { n, q } = set.params;
   if (typeof obj.message !== 'string') throw new Error('Missing "message" field.');
-  if (typeof obj.nonceHex !== 'string' || obj.nonceHex.length !== 32) throw new Error('Missing or malformed "nonceHex" (expected 32 hex chars).');
-  if (typeof obj.digestHex !== 'string' || obj.digestHex.length !== 64) throw new Error('Missing or malformed "digestHex" (expected 64 hex chars).');
+  if (typeof obj.nonceHex !== 'string' || !/^[0-9a-f]{32}$/i.test(obj.nonceHex)) throw new Error('Missing or malformed "nonceHex" (expected 32 hex chars).');
+  if (typeof obj.digestHex !== 'string' || !/^[0-9a-f]{64}$/i.test(obj.digestHex)) throw new Error('Missing or malformed "digestHex" (expected 64 hex chars).');
   if (!Array.isArray(obj.s) || obj.s.length !== n) throw new Error(`"s" must be an array of ${n} coefficients for ${scheme}.`);
   if (!Array.isArray(obj.publicKeyH) || obj.publicKeyH.length !== n) {
     throw new Error(`"publicKeyH" must be an array of ${n} coefficients — export was made without the public key.`);
   }
-  const s = Int16Array.from(obj.s as number[]);
-  const h = Int16Array.from(obj.publicKeyH as number[]);
+  const isInt16 = (value: unknown): value is number =>
+    typeof value === 'number' && Number.isInteger(value) && value >= -32768 && value <= 32767;
+  if (!obj.s.every(isInt16)) throw new Error('"s" must contain signed 16-bit integer coefficients.');
+  if (!obj.publicKeyH.every(isInt16)) throw new Error('"publicKeyH" must contain signed 16-bit integer coefficients.');
+  const s = Int16Array.from(obj.s);
+  const h = Int16Array.from(obj.publicKeyH);
   return {
     signature: {
       mode: 'Illustrative - not production Falcon',
       parameterSetName: scheme,
       n,
-      nonceHex: obj.nonceHex,
+      nonceHex: obj.nonceHex.toLowerCase(),
       s,
-      digestHex: obj.digestHex,
+      digestHex: obj.digestHex.toLowerCase(),
       challengePoly: new Int16Array(n),
       hashHex: typeof obj.hashHex === 'string' ? obj.hashHex : '',
       publishedSizeBytes: set.publishedSignatureBytes,

@@ -702,10 +702,10 @@ export function renderApp(root: HTMLElement): void {
         <h3>Verify a pasted signature</h3>
         <details class="paste-details">
           <summary>Paste a signature JSON from “Copy as JSON” (yours, or someone else’s)</summary>
-          <p class="small-note">
-            The export embeds the message, nonce, full vector s, and the signer's public key h — everything a verifier needs. Trade exports with a classmate, or edit a byte of the JSON in transit and watch verification catch it.
+          <p class="small-note" id="paste-guide">
+            The export contains the message, nonce, full vector s, and the bundled public key h. Paste the full classroom export. The checks compare its contents with the bundled key.
           </p>
-          <textarea id="paste-input" rows="6" aria-label="Signature JSON to verify" placeholder='{"scheme":"Falcon-512", ...}'></textarea>
+          <textarea id="paste-input" rows="6" aria-label="Signature JSON to verify" aria-describedby="paste-guide" placeholder='{"scheme":"Falcon-512", ...}'></textarea>
           <div class="actions">
             <button id="paste-verify-btn" class="btn alt" type="button" aria-label="Verify pasted signature: the pasted signature JSON">Verify pasted signature</button>
           </div>
@@ -1457,20 +1457,34 @@ function bindEvents(root: HTMLElement): void {
 
   // Paste-to-verify.
   const pasteInput = root.querySelector<HTMLTextAreaElement>('#paste-input');
+  function setPasteInputError(message: string): void {
+    setStatus('paste-info', message, 'bad');
+    pasteInput?.setAttribute('aria-invalid', 'true');
+    pasteInput?.setAttribute('aria-describedby', 'paste-guide paste-info');
+    pasteInput?.focus();
+  }
   pasteInput?.addEventListener('input', () => {
     pasteRevision++;
     clearOutput('#paste-info');
+    pasteInput.removeAttribute('aria-invalid');
+    pasteInput.setAttribute('aria-describedby', 'paste-guide');
   });
   root.querySelector<HTMLButtonElement>('#paste-verify-btn')?.addEventListener('click', async () => {
     const revision = ++pasteRevision;
     const raw = pasteInput?.value.trim() ?? '';
     if (!raw) {
-      setStatus('paste-info', 'Paste a signature JSON first (use “Copy as JSON” after signing).', 'warn');
+      setPasteInputError('Paste a signature JSON first (use “Copy as JSON” after signing).');
+      return;
+    }
+    let bundle: ReturnType<typeof parseSignatureJson>;
+    try {
+      bundle = parseSignatureJson(raw);
+    } catch (err) {
+      setPasteInputError(err instanceof Error ? err.message : 'Could not read the classroom JSON.');
       return;
     }
     setStatus('paste-info', 'Checking the pasted classroom bundle…', 'warn');
     try {
-      const bundle = parseSignatureJson(raw);
       const v = await verifyFalconIllustrative(bundle.message, bundle.signature, bundle.publicKey);
       const fingerprint = await publicKeyFingerprint(bundle.publicKey);
       if (revision !== pasteRevision) return;
@@ -1484,9 +1498,9 @@ function bindEvents(root: HTMLElement): void {
           `Illustrative checks against the public key embedded in the JSON — key fingerprint <code class="mono">${fingerprint}</code> · message: “${escapeHtml(preview)}”. ${v.overall ? 'Both classroom checks passed. They do not establish who created the bundle or prove possession of a private key.' : 'The bundle failed at least one classroom check.'}`
         );
       }
-    } catch (err) {
+    } catch {
       if (revision !== pasteRevision) return;
-      setStatus('paste-info', err instanceof Error ? err.message : 'Could not parse the signature JSON.', 'bad');
+      setStatus('paste-info', 'The classroom check could not finish. Try verifying again.', 'bad');
     }
   });
 

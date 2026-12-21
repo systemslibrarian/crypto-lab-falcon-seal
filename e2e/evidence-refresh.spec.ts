@@ -57,3 +57,33 @@ test('repeat paste verification retires the previous verdict while it checks', a
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(scan.violations).toEqual([]);
 });
+
+test('the pasted JSON field reports input errors and clears them when edited', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 840 });
+  await page.goto('.');
+  await page.locator('.paste-details summary').press('Enter');
+  const input = page.locator('#paste-input');
+  const verify = page.locator('#paste-verify-btn');
+  const result = page.locator('#paste-info');
+
+  await verify.press('Enter');
+  await expect(input).toBeFocused();
+  await expect(input).toHaveAttribute('aria-invalid', 'true');
+  await expect(input).toHaveAccessibleDescription(/Paste a signature JSON first/);
+
+  await input.fill('{');
+  await expect(input).not.toHaveAttribute('aria-invalid');
+  await expect(result).toBeEmpty();
+  await verify.press('Enter');
+  await expect(input).toBeFocused();
+  await expect(input).toHaveAccessibleDescription(/Not valid JSON/);
+
+  await input.fill('null');
+  await verify.press('Enter');
+  await expect(result).toContainText('Paste a JSON object from “Copy as JSON”.');
+  await expect(input).toHaveAttribute('aria-describedby', 'paste-guide paste-info');
+  await expect(input).toBeFocused();
+  const scan = await new AxeBuilder({ page }).include('.paste-details')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+});

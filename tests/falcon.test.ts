@@ -101,3 +101,30 @@ describe('illustrative Falcon flow', () => {
     expect(() => parseSignatureJson('{"scheme":"Falcon-512","message":"x","nonceHex":"00"}')).toThrow(/nonceHex/);
   });
 });
+
+it('the classroom JSON parser preserves integers and rejects invalid encodings', () => {
+  const coefficients = Array<number>(512).fill(0);
+  coefficients.splice(0, 4, -32768, -1, 1, 32767);
+  const data = {
+    scheme: 'Falcon-512',
+    message: 'Classroom parse fixture',
+    nonceHex: 'AB'.repeat(16),
+    digestHex: 'CD'.repeat(32),
+    s: coefficients,
+    publicKeyH: coefficients,
+  };
+  const result = parseSignatureJson(JSON.stringify(data));
+  expect(result.signature.nonceHex).toBe('ab'.repeat(16));
+  expect(result.signature.digestHex).toBe('cd'.repeat(32));
+  expect(Array.from(result.signature.s)).toEqual(coefficients);
+  expect(Array.from(result.publicKey.h)).toEqual(coefficients);
+  expect(() => parseSignatureJson('null')).toThrow(/JSON object/);
+  expect(() => parseSignatureJson(JSON.stringify({ ...data, nonceHex: 'g'.repeat(32) }))).toThrow(/nonceHex/);
+  expect(() => parseSignatureJson(JSON.stringify({ ...data, digestHex: 'g'.repeat(64) }))).toThrow(/digestHex/);
+  for (const field of ['s', 'publicKeyH'] as const) {
+    for (const bad of [null, '1', 1.5, 32768, -32769]) {
+      const values = [bad, ...coefficients.slice(1)];
+      expect(() => parseSignatureJson(JSON.stringify({ ...data, [field]: values }))).toThrow(new RegExp(field));
+    }
+  }
+});
