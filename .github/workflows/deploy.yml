@@ -1,76 +1,45 @@
-name: Publish reviewed Falcon Seal classroom JSON feedback
+name: Deploy to GitHub Pages
 
 on:
   push:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
+  pages: write
+  id-token: write
 
 concurrency:
-  group: pages-${{ github.ref }}
-  cancel-in-progress: false
+  group: pages
+  cancel-in-progress: true
 
 jobs:
+  # The gate, called rather than copied.
+  gate:
+    uses: ./.github/workflows/gate.yml
+
   build:
+    needs: gate
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-        with:
-          fetch-depth: 2
-          persist-credentials: false
-      - name: Verify reviewed parent and changed files
-        run: |
-          set -euo pipefail
-          test "$(git rev-parse HEAD^)" = "8b93e1113ade17f7b10cf43fa5a504df2bde74a1"
-          git diff --name-only HEAD^ HEAD | LC_ALL=C sort > /tmp/iron-student-reviewed-paths
-          printf '%s\n' .github/workflows/ci.yml .github/workflows/deploy.yml e2e/evidence-refresh.spec.ts src/falcon.ts src/ui.ts tests/falcon.test.ts | diff - /tmp/iron-student-reviewed-paths
-          test "$(git rev-parse HEAD:e2e/evidence-refresh.spec.ts)" = "e5c8512af324499595a26011ea1021411dc183e8"
-          test "$(git rev-parse HEAD:src/falcon.ts)" = "d2170e7f60924426b98f25ce94b8772c9ad56d99"
-          test "$(git rev-parse HEAD:src/ui.ts)" = "8fe5eaffe533e8437b0f1ea2c08bc33dbefe5c52"
-          test "$(git rev-parse HEAD:tests/falcon.test.ts)" = "b6953b536bad7147dddcc6fb3a2637297093e237"
       - uses: actions/setup-node@v7
         with:
-          node-version: '24.24.0'
-      - run: npm ci --no-audit --no-fund
-      - run: npm exec -- tsc --noEmit
-      - run: npm exec -- vitest run tests/falcon.test.ts -t "parseSignatureJson rejects|the classroom JSON parser"
+          node-version: 24
+          cache: npm
+      - run: npm install --no-audit --no-fund
       - run: npm run build
-      - run: npm exec -- playwright install --with-deps chromium --only-shell
-      - run: |
-          npm exec -- playwright test e2e/evidence-refresh.spec.ts --grep 'the pasted JSON field reports' --workers=1
-      - name: Verify reviewed production assets
-        run: |
-          set -euo pipefail
-          cat > /tmp/iron-student-reviewed.sha256 <<'CHECKSUMS'
-          01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b  dist/.nojekyll
-          436a85a72edb4d6aa4f0b825224ccdc24b796c6865759ae929280a1efc3c16bf  dist/404.html
-          2b0f6a3ca3aa563f2e33703c2c073a975f7f55c410d1246ce9f7d336be53a62e  dist/assets/dist-CLBIlGi4.js
-          6663e56026cb2d1c761c84dd75389db419925d422f16e9d46aa4f11f4a850fce  dist/assets/index-BKUTKnB2.js
-          3de1a6e14cd506de3ca989910d22d80925ec51435c5c60f7ec71bd9c17661861  dist/assets/index-CGNdwEK4.css
-          1fd4cafda0d6eab855317e61057785d85829bf8ab2ee9fa52ccf51c268c03b90  dist/index.html
-          2bc1e8621dc8ab855b43f4b3c1e9a9914a046fd70ffe4df3b55931cf898a881e  dist/og-image.png
-          CHECKSUMS
-          sha256sum --check /tmp/iron-student-reviewed.sha256
-          test "$(find dist -type f | wc -l)" -eq 7
-      - name: Record deployment revision and run
-        run: |
-          printf '{"sha":"%s","run":"%s"}\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" > dist/deployment.json
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
 
   deploy:
-    needs: build
-    permissions:
-      contents: read
-      pages: write
-      id-token: write
+    needs: [gate, build]
+    runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
     steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
+      - id: deployment
         uses: actions/deploy-pages@v5
