@@ -1,3 +1,4 @@
+import { expectFurtherReading } from './reading-check';
 import { test, expect, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -99,6 +100,9 @@ test('(e) lesson text outside the research notes matches the reviewed baseline',
   await page.goto('./');
   await page.waitForLoadState('networkidle');
   await page.waitForTimeout(800);
+  // Assert the complete new bibliography before preserving the original copy snapshot.
+  await expectFurtherReading(page);
+  await page.locator('#further-reading').evaluate(el => el.remove());
   const ids = JSON.stringify(NOTE_IDS);
   const visible = String(await page.evaluate(`(${ids}).forEach((id) => document.getElementById(id)?.remove()), document.body.innerText`));
   const all = String(await page.evaluate(`document.body.textContent`));

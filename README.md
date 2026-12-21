@@ -122,3 +122,15 @@ npm run build && npm run test:e2e
 *Part of the [Crypto Lab](https://crypto-lab.systemslibrarian.dev/) suite.*
 
 *"So whether you eat or drink or whatever you do, do it all for the glory of God." — 1 Corinthians 10:31*
+
+## Further reading
+
+<!-- BEGIN GENERATED FURTHER READING -->
+
+- **Falcon specification.** Pierre-Alain Fouque, Jeffrey Hoffstein, Paul Kirchner, Vadim Lyubashevsky, Thomas Pornin, Thomas Prest, Thomas Ricosset, Gregor Seiler, William Whyte, Zhenfei Zhang. Falcon: Fast-Fourier Lattice-based Compact Signatures over NTRU. Specification v1.2, 2020. [Official specification (no DOI listed)](https://falcon-sign.info/falcon.pdf). Defines the Falcon formats referenced by the lab. This citation identifies specification v1.2, separately from the ongoing FN-DSA standardization process.
+- **ML-DSA comparison standard.** National Institute of Standards and Technology (US). Module-Lattice-Based Digital Signature Standard. FIPS 204, NIST, 2024. [doi:10.6028/NIST.FIPS.204](https://doi.org/10.6028/NIST.FIPS.204). Standard cited by the existing signature-size comparison.
+- **SLH-DSA comparison standard.** National Institute of Standards and Technology (US). Stateless Hash-Based Digital Signature Standard. FIPS 205, NIST, 2024. [doi:10.6028/NIST.FIPS.205](https://doi.org/10.6028/NIST.FIPS.205). Standard cited by the existing signature-size comparison.
+
+<!-- END GENERATED FURTHER READING -->
+
+The page and this list share `src/reading.json`. Run `npm run reading:write` after editing it; the build runs `npm run reading:check`. [The verification record](docs/doi-verification.json) covers bibliographic metadata and editions. Existing research notes and standardization-status review dates are unchanged.

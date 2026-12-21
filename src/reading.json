@@ -1,0 +1,29 @@
+[
+  {
+    "label": "Falcon specification",
+    "citation": "Pierre-Alain Fouque, Jeffrey Hoffstein, Paul Kirchner, Vadim Lyubashevsky, Thomas Pornin, Thomas Prest, Thomas Ricosset, Gregor Seiler, William Whyte, Zhenfei Zhang. Falcon: Fast-Fourier Lattice-based Compact Signatures over NTRU. Specification v1.2, 2020.",
+    "doi": null,
+    "officialSource": "https://falcon-sign.info/falcon.pdf",
+    "catalogId": "CL28450",
+    "checkedUtc": "2026-12-21",
+    "noDoiReason": "The official specification title page lists no DOI.",
+    "linkLabel": "Official specification (no DOI listed)",
+    "note": "Defines the Falcon formats referenced by the lab. This citation identifies specification v1.2, separately from the ongoing FN-DSA standardization process."
+  },
+  {
+    "label": "ML-DSA comparison standard",
+    "citation": "National Institute of Standards and Technology (US). Module-Lattice-Based Digital Signature Standard. FIPS 204, NIST, 2024.",
+    "doi": "10.6028/NIST.FIPS.204",
+    "catalogId": "CL11488",
+    "checkedUtc": "2026-12-21",
+    "note": "Standard cited by the existing signature-size comparison."
+  },
+  {
+    "label": "SLH-DSA comparison standard",
+    "citation": "National Institute of Standards and Technology (US). Stateless Hash-Based Digital Signature Standard. FIPS 205, NIST, 2024.",
+    "doi": "10.6028/NIST.FIPS.205",
+    "catalogId": "CL11486",
+    "checkedUtc": "2026-12-21",
+    "note": "Standard cited by the existing signature-size comparison."
+  }
+]

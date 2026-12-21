@@ -1,0 +1,65 @@
+{
+  "checkedUtc": "2026-12-21",
+  "scope": "Bibliographic DOI, edition and attribution checks for the existing specification and size-comparison standards. No attack research, hardness assessment or re-review of existing research notes; rollout acceptance states unchanged.",
+  "records": [
+    {
+      "catalogId": "CL11488",
+      "catalogRowAtCheck": 35054,
+      "doi": "10.6028/NIST.FIPS.204",
+      "crossrefDoi": "10.6028/nist.fips.204",
+      "title": "Module-lattice-based digital signature standard",
+      "authors": [
+        "National Institute of Standards and Technology (US)"
+      ],
+      "year": 2024,
+      "publisher": "National Institute of Standards and Technology (U.S.)",
+      "crossrefPages": null,
+      "officialSource": "https://csrc.nist.gov/pubs/fips/204/final",
+      "crossrefSource": "https://api.crossref.org/works/10.6028/NIST.FIPS.204"
+    },
+    {
+      "catalogId": "CL11486",
+      "catalogRowAtCheck": 35052,
+      "doi": "10.6028/NIST.FIPS.205",
+      "crossrefDoi": "10.6028/nist.fips.205",
+      "title": "Stateless hash-based digital signature standard",
+      "authors": [
+        "National Institute of Standards and Technology (US)"
+      ],
+      "year": 2024,
+      "publisher": "National Institute of Standards and Technology (U.S.)",
+      "crossrefPages": null,
+      "officialSource": "https://csrc.nist.gov/pubs/fips/205/final",
+      "crossrefSource": "https://api.crossref.org/works/10.6028/NIST.FIPS.205"
+    }
+  ],
+  "otherReferences": [
+    {
+      "identifier": "Falcon specification v1.2",
+      "title": "Falcon: Fast-Fourier Lattice-based Compact Signatures over NTRU",
+      "authors": [
+        "Pierre-Alain Fouque",
+        "Jeffrey Hoffstein",
+        "Paul Kirchner",
+        "Vadim Lyubashevsky",
+        "Thomas Pornin",
+        "Thomas Prest",
+        "Thomas Ricosset",
+        "Gregor Seiler",
+        "William Whyte",
+        "Zhenfei Zhang"
+      ],
+      "year": 2020,
+      "titlePageDate": "01/10/2020",
+      "version": "1.2",
+      "numberOfPdfPages": 67,
+      "doi": null,
+      "catalogId": "CL28450",
+      "catalogRowAtCheck": 54351,
+      "catalogMatch": "Exact title, 2020 year, first author and 67-page count; catalog file byte identity not asserted.",
+      "officialSource": "https://falcon-sign.info/falcon.pdf",
+      "noDoiReason": "The official specification title page lists no DOI.",
+      "editionNote": "Visible citation identifies the cover’s v1.2 and 2020 year. Cover date retained verbatim without interpreting its day/month order; this is not a FIPS 206 publication citation."
+    }
+  ]
+}
