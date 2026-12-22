@@ -122,24 +122,17 @@ describe('UI smoke test (jsdom)', () => {
     await waitFor(() => text('quiz-score').includes('Quiz score: 1/5'));
     expect(localStorage.getItem('falcon-seal-quiz-v1')).toContain('signature-size');
   }, 120000);
-  it('qualifies Falcon signature sizes as variable-length and leaves the fixed ones bare', async () => {
+  it('labels the fixed padded Falcon lengths and preserves the compressed-size note', async () => {
     const { renderApp } = await import('../src/ui');
     document.body.innerHTML = '<main id="app"></main>';
     renderApp(document.getElementById('app') as HTMLElement);
     const html = document.body.innerHTML;
 
-    // Falcon's quoted sizes are the PADDED constants; the raw signature is
-    // variable. Measured over 20,000 signatures each with @noble/post-quantum
-    // 0.7.1 (40 keys x 500): 647-664 B at n=512 and 1259-1284 B at n=1024. Those
-    // are observed ranges, not bounds - both extremes widened when the sample
-    // grew from 4,000, so a fixed interval is the wrong shape for this figure.
-    // Falcon-1024 exceeded its padded 1,280 B in 20 of 20,000, so raw is NOT
-    // always smaller than padded. Every
-    // place the page prints one must say so, or the number reads as exact.
+    // The displayed lengths are exact for the padded encoding.
     for (const row of [...comparisonRowsLevel1, ...comparisonRowsLevel5]) {
       if (!/^Falcon/.test(row.parameterSet)) continue;
-      expect(row.signatureNote, `${row.parameterSet} must carry a variable-length note`).toBeTruthy();
-      expect(html).toContain(`\u2248${row.signatureBytes}<sup title="${row.signatureNote}">`);
+      expect(row.paddedSignatureNote, `${row.parameterSet} must describe its separate compressed format`).toBeTruthy();
+      expect(html).toContain(`${row.signatureBytes} padded<sup title="${row.paddedSignatureNote}">`);
     }
 
     // The footnote the markers resolve to is present and is the shared wording.
@@ -148,9 +141,8 @@ describe('UI smoke test (jsdom)', () => {
     // ML-DSA and SLH-DSA signatures are exact and fixed: no note, no marker.
     for (const row of [...comparisonRowsLevel1, ...comparisonRowsLevel5]) {
       if (/^Falcon/.test(row.parameterSet)) continue;
-      expect(row.signatureNote, `${row.parameterSet} must NOT be qualified`).toBeUndefined();
+      expect(row.paddedSignatureNote, `${row.parameterSet} must NOT be qualified`).toBeUndefined();
       expect(html).toContain(`<td>${row.signatureBytes}</td>`);
-      expect(html).not.toContain(`\u2248${row.signatureBytes}`);
     }
   }, 60000);
 

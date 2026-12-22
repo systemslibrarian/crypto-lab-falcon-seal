@@ -52,3 +52,23 @@ test('the size ratio uses exact UTF-8 bytes and identifies the padded Falcon siz
   await expect(row).toContainText('Ratio undefined for a zero-byte message');
   await expect(row.locator('.vsize-msg')).toHaveCSS('width', '0px');
 });
+
+test('comparison tables and bars label the exact padded Falcon signature lengths', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto('./#panel-4');
+  const panel = page.locator('#panel-4');
+  for (const [name, bytes] of [['Falcon-512', 666], ['Falcon-1024', 1280]] as const) {
+    const row = panel.getByRole('row').filter({
+      has: page.getByRole('rowheader', { name, exact: true })
+    });
+    await expect(row.getByRole('cell').nth(2)).toHaveText(`${bytes} padded†`);
+    const bar = panel.locator('.bar-row').filter({ hasText: name });
+    await expect(bar.locator('.bar-wrap')).toHaveText(`${bytes} B padded`);
+  }
+  await expect(panel.locator('.bar-row').filter({ hasText: 'ML-DSA-44' }).locator('.bar-wrap'))
+    .toHaveText('2420 B');
+  await expect(panel.getByText('Raw compressed signatures are a distribution', { exact: false }).first())
+    .toBeVisible();
+  const results = await new AxeBuilder({ page }).include('#panel-4').analyze();
+  expect(results.violations).toEqual([]);
+});

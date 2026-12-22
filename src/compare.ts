@@ -11,13 +11,10 @@ export type SignatureRow = {
   publicKeyBytes: number;
   signatureBytes: number;
   /**
-   * Set ONLY where signatureBytes is not a fixed length. Falcon signatures are
-   * variable-length: signatureBytes carries the PADDED constant the spec tables
-   * quote, and this note records the raw compressed range actually produced.
-   * ML-DSA and SLH-DSA signatures are exact and fixed, so their rows leave this
-   * undefined and render bare — the asymmetry is the point.
+   * Marks a fixed padded Falcon length. The note records the separately
+   * observed range for unpadded compressed signatures.
    */
-  signatureNote?: string;
+  paddedSignatureNote?: string;
   keygenTimeMs?: number;
   signTimeMs?: number;
   verifyTimeMs?: number;
@@ -32,7 +29,7 @@ export const comparisonRowsLevel1: SignatureRow[] = [
     nistCategory: '1',
     publicKeyBytes: 897,
     signatureBytes: 666,
-    signatureNote: 'padded; raw is variable and ran 647–664 over 20,000 signatures',
+    paddedSignatureNote: 'padded; raw is variable and ran 647–664 over 20,000 signatures',
     /* These three were unsourced constants described on the page as
        reference-software measurements, while sitting 25 to 60 times above the
        specification's own reference-implementation table. Replaced with that
@@ -72,7 +69,7 @@ export const comparisonRowsLevel5: SignatureRow[] = [
     nistCategory: '5',
     publicKeyBytes: 1793,
     signatureBytes: 1280,
-    signatureNote: 'padded; raw is variable and can exceed it — 1,259–1,284 over 20,000 signatures',
+    paddedSignatureNote: 'padded; raw is variable and can exceed it — 1,259–1,284 over 20,000 signatures',
     /* Same table, degree 1024: keygen 27.45 ms, 2,913.0 signatures/s ->
        0.34 ms, 13,650.0 verifications/s -> 0.073 ms. See the Falcon-512 row. */
     keygenTimeMs: 27.45,

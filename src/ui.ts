@@ -91,9 +91,9 @@ function currentSet(): FalconParameterSet {
   return PARAMETER_SETS[state.parameterSetName];
 }
 
-function bytesBar(value: number, max: number, approx = false): string {
+function bytesBar(value: number, max: number, padded = false): string {
   const pct = Math.max(4, Math.round((value / max) * 100));
-  return `<div class="bar-wrap"><div class="bar" style="width:${pct}%"></div><span>${approx ? '≈' : ''}${value} B</span></div>`;
+  return `<div class="bar-wrap"><div class="bar" style="width:${pct}%"></div><span>${value} B${padded ? ' padded' : ''}</span></div>`;
 }
 
 function tableRows(rows: SignatureRow[]): string {
@@ -104,7 +104,7 @@ function tableRows(rows: SignatureRow[]): string {
         <th scope="row">${r.parameterSet}</th>
         <td>${r.nistCategory}</td>
         <td>${r.publicKeyBytes}</td>
-        <td>${r.signatureNote ? `≈${r.signatureBytes}<sup title="${r.signatureNote}">†</sup>` : r.signatureBytes}</td>
+        <td>${r.paddedSignatureNote ? `${r.signatureBytes} padded<sup title="${r.paddedSignatureNote}">†</sup>` : r.signatureBytes}</td>
         <td>${r.keygenTimeMs ?? '—'}</td>
         <td>${r.signTimeMs ?? '—'}</td>
         <td>${r.verifyTimeMs ?? '—'}</td>
@@ -239,7 +239,7 @@ function renderComparisonBars(): string {
       (r) => `
       <div class="bar-row">
         <div class="bar-title">${r.parameterSet}</div>
-        ${bytesBar(r.signatureBytes, max, Boolean(r.signatureNote))}
+        ${bytesBar(r.signatureBytes, max, Boolean(r.paddedSignatureNote))}
       </div>
     `
     )
