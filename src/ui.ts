@@ -926,7 +926,12 @@ function exhibitStripHtml(): string {
  * current once its top reaches the line just under the sticky top bar. Above
  * the first panel nothing is marked.
  */
+let currentExhibitListener: (() => void) | null = null;
+
 function markCurrentExhibit(): void {
+  // renderApp runs again when the parameter set changes; drop the listener
+  // that watched the previous render's strip so only one stays attached.
+  if (currentExhibitListener) window.removeEventListener('scroll', currentExhibitListener);
   const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('nav.exhibit-strip a.exhibit-strip-item'));
   const panels = links.map((link) => document.getElementById(link.hash.slice(1)));
   const update = (): void => {
@@ -940,6 +945,7 @@ function markCurrentExhibit(): void {
     });
   };
   update();
+  currentExhibitListener = update;
   window.addEventListener('scroll', update, { passive: true });
 }
 

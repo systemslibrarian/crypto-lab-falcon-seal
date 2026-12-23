@@ -81,23 +81,22 @@
       "checkNote": "The catalog row has no year or authors; title and venue match. OpenAlex has no abstract for this DOI, so the note stays within the title and the lab's existing account of the attack."
     },
     {
-      "catalogId": "CL3517",
-      "doi": "10.1007/978-3-030-45727-3_2",
-      "title": "Key Recovery from Gram–Schmidt Norm Leakage in Hash-and-Sign Signatures over NTRU Lattices",
+      "catalogId": "EP2016-0300",
+      "doi": "10.1007/978-3-662-53140-2_16",
+      "title": "Flush, Gauss, and Reload – A Cache Attack on the BLISS Lattice-Based Signature Scheme",
       "authors": [
-        "Pierre-Alain Fouque",
-        "Paul Kirchner",
-        "Mehdi Tibouchi",
-        "Alexandre Wallet",
-        "Yang Yu"
+        "Leon Groot Bruinderink",
+        "Andreas Hülsing",
+        "Tanja Lange",
+        "Yuval Yarom"
       ],
-      "year": 2020,
-      "venue": "Advances in Cryptology – EUROCRYPT 2020 (Lecture Notes in Computer Science)",
+      "year": 2016,
+      "venue": "Cryptographic Hardware and Embedded Systems – CHES 2016 (Lecture Notes in Computer Science)",
       "publisher": "Springer Science+Business Media",
-      "citation": "Pierre-Alain Fouque, Paul Kirchner, Mehdi Tibouchi, Alexandre Wallet, Yang Yu. Key Recovery from Gram–Schmidt Norm Leakage in Hash-and-Sign Signatures over NTRU Lattices. Advances in Cryptology – EUROCRYPT 2020, Springer, 2020.",
+      "citation": "Leon Groot Bruinderink, Andreas Hülsing, Tanja Lange, Yuval Yarom. Flush, Gauss, and Reload – A Cache Attack on the BLISS Lattice-Based Signature Scheme. Cryptographic Hardware and Embedded Systems – CHES 2016, Springer, 2016.",
       "checkedUtc": "2026-12-23",
-      "metadataSource": "https://api.openalex.org/works/doi:10.1007/978-3-030-45727-3_2",
-      "checkNote": "OpenAlex has no abstract for this DOI, so the note stays within the title."
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/978-3-662-53140-2_16",
+      "checkNote": "OpenAlex has no abstract for this DOI, so the note stays within the title and Panel 5's existing account of the attack (its reference note calls it the statistical variant the timing model imitates)."
     },
     {
       "catalogId": "CL3514",
@@ -145,6 +144,7 @@
   ],
   "researchPass": {
     "checkedUtc": "2026-12-23",
-    "scope": "Research and attack papers added to Further reading. For each, the DOI, title, year and first author were checked against OpenAlex and the catalog row, and the note against the OpenAlex abstract where OpenAlex has one."
+    "scope": "Research and attack papers added to Further reading. For each, the DOI, title, year and first author were checked against OpenAlex and the catalog row, and the note against the OpenAlex abstract where OpenAlex has one.",
+    "review": "Second check, 2026-12-23: every DOI re-fetched from OpenAlex. The Fouque, Kirchner, Tibouchi, Wallet and Yu (EUROCRYPT 2020) entry was replaced by Flush, Gauss, and Reload, which Panel 5 names as the attack its timing model imitates; OpenAlex has no abstract for the 2020 paper and the lab does not refer to it. The Ducas–Prest note was corrected: Panel 6's reference Falcon does use fast Fourier sampling; only the lab's own toy signers do not."
   }
 }
