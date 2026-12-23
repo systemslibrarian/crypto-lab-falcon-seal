@@ -1,10 +1,18 @@
 {
-  "capturedFrom": "Production browser run 50565982925 at 56cb5d03707b. Two browser runs agreed on both hashes and lengths. Reviewed the Q-Day addition to the introduction and intervening edits to the message field, size labels, quiz and classroom strip. Research-note exclusions unchanged.",
-  "capturedAt": "2026-12-19",
-  "sha256": "87405f508acdfc850fac23a6e8fcced1bb4c2e70c6bca5a63fde868e0abb3b75",
-  "length": 29393,
-  "textContentSha256": "e1fee4f48af08a73e62a94e949c63e6615fc792c83a5a63b5889ed92ecd6bc8e",
-  "textContentLength": 32853,
+  "capturedFrom": "Local production build of the shared-layout commit, measured the way test (e) measures it (default 1280x720 viewport); two browser runs agreed on both hashes and lengths. Against the papers commit 68ece5d, whose page text outside Further reading is that of origin/main 07de3e3, the visible text changed only by the new exhibit strip (01 to 07 with the panel names), the Related demos titles that replace the old footer's repository names, and the verse's em dash. The same measurement of 68ece5d differed from the 2026-12-19 capture only by the padded size labels of 2d0eac8 in the visible text (reversing those four labels reproduced the 2026-12-19 visible hash exactly) and by the paste guide of cfa2822 in the full text, so that capture was already behind main.",
+  "capturedAt": "2026-12-23",
+  "sha256": "8071eaef6a9a5d457bbc824e31f4d4dfa2a7740327d68aeae81acbc1bcd8d113",
+  "length": 29609,
+  "textContentSha256": "e3f95e25b01187a48b1b7fa379d73c4cf920e6ebbac7e3cd91f56b55b43e5192",
+  "textContentLength": 33024,
+  "beforeSharedLayout": {
+    "capturedFrom": "Production browser run 50565982925 at 56cb5d03707b. Two browser runs agreed on both hashes and lengths. Reviewed the Q-Day addition to the introduction and intervening edits to the message field, size labels, quiz and classroom strip. Research-note exclusions unchanged.",
+    "capturedAt": "2026-12-19",
+    "sha256": "87405f508acdfc850fac23a6e8fcced1bb4c2e70c6bca5a63fde868e0abb3b75",
+    "length": 29393,
+    "textContentSha256": "e1fee4f48af08a73e62a94e949c63e6615fc792c83a5a63b5889ed92ecd6bc8e",
+    "textContentLength": 32853
+  },
   "priorImplementationComparison": {
     "capturedFrom": "Checksum-verified Pages 49351928123 with two reviewed Panel 3 wording edits. Matched the original visible and full text except for those two passages. Existing research exclusions and earlier captures are retained.",
     "capturedAt": "2026-12-15",

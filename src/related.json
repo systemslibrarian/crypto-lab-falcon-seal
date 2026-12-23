@@ -1,0 +1,8 @@
+[
+  { "id": "dilithium-seal", "title": "Dilithium Seal" },
+  { "id": "sphincs-ledger", "title": "SPHINCS+ Ledger" },
+  { "id": "ggh-trapdoor", "title": "GGH Trapdoor" },
+  { "id": "hawk", "title": "HAWK" },
+  { "id": "dilithium-reject", "title": "Dilithium Reject" },
+  { "id": "multivariate", "title": "Multivariate UOV" }
+]

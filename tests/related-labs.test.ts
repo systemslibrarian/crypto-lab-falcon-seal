@@ -23,10 +23,15 @@ import { readFileSync } from 'node:fs';
  */
 const readme = readFileSync('README.md', 'utf8');
 
+/*
+ * The README's Related Demos list is generated from src/related.json (plain
+ * title links, as in every lab), so the HAWK status sentence now sits in the
+ * note right under that list instead of on HAWK's list line.
+ */
 describe('the HAWK related-demo link is historical, not an active-candidate blurb', () => {
   const line = readme
     .split('\n')
-    .find((l) => l.startsWith('- [crypto-lab-hawk]'));
+    .find((l) => l.startsWith('**A note on HAWK.**'));
 
   it('still links the HAWK lab', () => {
     expect(line).toBeDefined();

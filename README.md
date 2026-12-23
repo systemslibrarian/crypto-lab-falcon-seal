@@ -97,16 +97,6 @@ Run the end-to-end suite in real Chromium (drives every panel including the WebA
 npm run build && npm run test:e2e
 ```
 
-## Related Demos
-
-- [crypto-lab-dilithium-seal](https://systemslibrarian.github.io/crypto-lab-dilithium-seal/) — ML-DSA (FIPS 204), the lattice signature standard Falcon is compared against.
-- [crypto-lab-sphincs-ledger](https://systemslibrarian.github.io/crypto-lab-sphincs-ledger/) — SLH-DSA (FIPS 205), the hash-based PQ signature alternative.
-- [crypto-lab-hawk](https://systemslibrarian.github.io/crypto-lab-hawk/) — HAWK, a lattice signature once framed as Falcon's conceptual successor; [NIST lists it as withdrawn](https://csrc.nist.gov/projects/pqc-dig-sig/round-3-additional-signatures) after a key-recovery attack, and [its own submission team](https://hawk-sign.info/) dates the withdrawal 29 July 2026 and states that Hawk "is insecure and should not be used".
-- [crypto-lab-dilithium-reject](https://systemslibrarian.github.io/crypto-lab-dilithium-reject/) — rejection sampling and timing tradeoffs in ML-DSA.
-- [crypto-lab-multivariate](https://systemslibrarian.github.io/crypto-lab-multivariate/) — UOV, a non-lattice PQ signature family for contrast.
-
-**Standards reviewed 15 November 2026:** the HAWK cross-reference above was re-checked. NIST's round-3 additional-signatures page states that the submission team has withdrawn HAWK; the team's own site dates that 29 July 2026 and carries the banner "Hawk is insecure and should not be used." The attack does not transfer to Falcon, and nothing about Falcon's own status changed in this pass.
-
 ## References
 
 - Halmans, Kumar and Güneysu, [*Flying, Not Floating: Precise Fixed-Point Falcon on Embedded Processors*](https://eprint.iacr.org/2026/2431), ePrint 2026/2431, released 12 October 2026 — preprint reporting fixed-point Falcon-512/1024 signing on Cortex-M4, with precision and memory tradeoffs. This does not certify side-channel resistance or finalize FN-DSA; the lab does not implement that signer.
@@ -117,15 +107,11 @@ npm run build && npm run test:e2e
 - Fouque, Gajland, de Groote, Janneck and Kiltz (2026), [*A Closer Look at Falcon*](https://eprint.iacr.org/2024/1769) — proof boundaries for legacy Falcon and the modified Falcon+ design, including the conditional concrete bounds above
 - [NIST Post-Quantum Cryptography Standardization](https://csrc.nist.gov/projects/post-quantum-cryptography/post-quantum-cryptography-standardization) — the selection record and the status of FIPS 206 (in development), alongside the published ML-DSA (FIPS 204) and SLH-DSA (FIPS 205) standards
 
----
-
-*Part of the [Crypto Lab](https://crypto-lab.systemslibrarian.dev/) suite.*
-
-*"So whether you eat or drink or whatever you do, do it all for the glory of God." — 1 Corinthians 10:31*
-
 ## Further reading
 
 <!-- BEGIN GENERATED FURTHER READING -->
+
+The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.
 
 - **Falcon specification.** Pierre-Alain Fouque, Jeffrey Hoffstein, Paul Kirchner, Vadim Lyubashevsky, Thomas Pornin, Thomas Prest, Thomas Ricosset, Gregor Seiler, William Whyte, Zhenfei Zhang. Falcon: Fast-Fourier Lattice-based Compact Signatures over NTRU. Specification v1.2, 2020. [Official specification (no DOI listed)](https://falcon-sign.info/falcon.pdf). Defines the Falcon formats referenced by the lab. This citation identifies specification v1.2, separately from the ongoing FN-DSA standardization process.
 - **Origin of hash-and-sign lattice signatures.** Craig Gentry, Chris Peikert, Vinod Vaikuntanathan. Trapdoors for Hard Lattices and New Cryptographic Constructions. Proceedings of the 40th Annual ACM Symposium on Theory of Computing (STOC 2008), ACM, 2008. [doi:10.1145/1374376.1374407](https://doi.org/10.1145/1374376.1374407). Introduces hash-and-sign signatures from lattice trapdoors, signed with a Gaussian sampler whose output is oblivious to the geometry of the secret basis; Falcon instantiates this framework over NTRU lattices, and Panel 4's proof-boundary note refers to its proof.
@@ -139,3 +125,26 @@ npm run build && npm run test:e2e
 <!-- END GENERATED FURTHER READING -->
 
 The page and this list share `src/reading.json`. Run `npm run reading:write` after editing it; the build runs `npm run reading:check`. [The verification record](docs/doi-verification.json) covers bibliographic metadata and editions. Existing research notes and standardization-status review dates are unchanged.
+
+## Related Demos
+
+<!-- BEGIN GENERATED RELATED DEMOS -->
+
+- [Dilithium Seal](https://systemslibrarian.github.io/crypto-lab-dilithium-seal/)
+- [SPHINCS+ Ledger](https://systemslibrarian.github.io/crypto-lab-sphincs-ledger/)
+- [GGH Trapdoor](https://systemslibrarian.github.io/crypto-lab-ggh-trapdoor/)
+- [HAWK](https://systemslibrarian.github.io/crypto-lab-hawk/)
+- [Dilithium Reject](https://systemslibrarian.github.io/crypto-lab-dilithium-reject/)
+- [Multivariate UOV](https://systemslibrarian.github.io/crypto-lab-multivariate/)
+
+<!-- END GENERATED RELATED DEMOS -->
+
+**A note on HAWK.** [crypto-lab-hawk](https://systemslibrarian.github.io/crypto-lab-hawk/) — HAWK, a lattice signature once framed as Falcon's conceptual successor; [NIST lists it as withdrawn](https://csrc.nist.gov/projects/pqc-dig-sig/round-3-additional-signatures) after a key-recovery attack, and [its own submission team](https://hawk-sign.info/) dates the withdrawal 29 July 2026 and states that Hawk "is insecure and should not be used".
+
+**Standards reviewed 15 November 2026:** the HAWK cross-reference above was re-checked. NIST's round-3 additional-signatures page states that the submission team has withdrawn HAWK; the team's own site dates that 29 July 2026 and carries the banner "Hawk is insecure and should not be used." The attack does not transfer to Falcon, and nothing about Falcon's own status changed in this pass.
+
+---
+
+*Part of the [Crypto Lab](https://crypto-lab.systemslibrarian.dev/) suite.*
+
+*"So whether you eat or drink or whatever you do, do it all for the glory of God." — 1 Corinthians 10:31*

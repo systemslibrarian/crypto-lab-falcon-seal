@@ -588,6 +588,8 @@ export function renderApp(root: HTMLElement): void {
         </p>
       </div>
 
+${exhibitStripHtml()}
+
       <section class="panel" id="panel-1" aria-labelledby="p1-title">
         <h2 id="p1-title">Panel 1 — NTRU Lattice Primer</h2>
         <p id="lattice-signing-scope">
@@ -886,21 +888,59 @@ ${trapdoorPanelHtml()}
         </ul>
       </section>
 
-      <footer class="footer">
-        <div class="links">
-          Related demos:
-          <a class="badge" href="https://systemslibrarian.github.io/crypto-lab-dilithium-seal/" target="_blank" rel="noreferrer">crypto-lab-dilithium-seal</a>
-          <a class="badge" href="https://systemslibrarian.github.io/crypto-lab-sphincs-ledger/" target="_blank" rel="noreferrer">crypto-lab-sphincs-ledger</a>
-          <a class="badge" href="https://systemslibrarian.github.io/crypto-lab-hawk/" target="_blank" rel="noreferrer">crypto-lab-hawk</a>
-          <a class="badge" href="https://systemslibrarian.github.io/crypto-lab-dilithium-reject/" target="_blank" rel="noreferrer">crypto-lab-dilithium-reject</a>
-          <a class="badge" href="https://systemslibrarian.github.io/crypto-lab-multivariate/" target="_blank" rel="noreferrer">crypto-lab-multivariate</a>
-        </div>
-        So whether you eat or drink or whatever you do, do it all for the glory of God. - 1 Corinthians 10:31
-      </footer>
     </div>
   `;
 
   bindEvents(root);
+  markCurrentExhibit();
+}
+
+/**
+ * The exhibit strip: a jump menu to the seven panels, in the shared lab layout
+ * (number above a short title; the panels' own names without "Panel n —").
+ */
+const EXHIBITS: ReadonlyArray<readonly [id: string, title: string]> = [
+  ['panel-1', 'NTRU Lattice Primer'],
+  ['panel-2', 'Falcon Key Generation'],
+  ['panel-3', 'Illustrative Signing and Verification'],
+  ['panel-4', 'Falcon vs ML-DSA vs SLH-DSA'],
+  ['panel-5', 'Side-Channels, Use Cases, and Warnings'],
+  ['panel-6', 'Run Real Falcon (WebAssembly)'],
+  ['panel-7', 'Real NTRU trapdoor at toy scale'],
+];
+
+function exhibitStripHtml(): string {
+  const items = EXHIBITS.map(
+    ([id, title], i) =>
+      `<li><a class="exhibit-strip-item" href="#${id}"><span class="exhibit-strip-num" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span> ${title}</a></li>`
+  ).join('\n        ');
+  return `      <nav class="exhibit-strip" aria-label="Exhibits">
+      <ol role="list">
+        ${items}
+      </ol>
+      </nav>`;
+}
+
+/**
+ * Mark the strip link of the panel being read with aria-current: a panel is
+ * current once its top reaches the line just under the sticky top bar. Above
+ * the first panel nothing is marked.
+ */
+function markCurrentExhibit(): void {
+  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('nav.exhibit-strip a.exhibit-strip-item'));
+  const panels = links.map((link) => document.getElementById(link.hash.slice(1)));
+  const update = (): void => {
+    let current = -1;
+    panels.forEach((panel, i) => {
+      if (panel && panel.getBoundingClientRect().top <= 100) current = i;
+    });
+    links.forEach((link, i) => {
+      if (i === current) link.setAttribute('aria-current', 'true');
+      else link.removeAttribute('aria-current');
+    });
+  };
+  update();
+  window.addEventListener('scroll', update, { passive: true });
 }
 
 function setStatus(id: string, message: string, tone: 'ok' | 'warn' | 'bad' = 'ok'): void {
