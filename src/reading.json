@@ -11,6 +11,46 @@
     "note": "Defines the Falcon formats referenced by the lab. This citation identifies specification v1.2, separately from the ongoing FN-DSA standardization process."
   },
   {
+    "label": "Origin of hash-and-sign lattice signatures",
+    "citation": "Craig Gentry, Chris Peikert, Vinod Vaikuntanathan. Trapdoors for Hard Lattices and New Cryptographic Constructions. Proceedings of the 40th Annual ACM Symposium on Theory of Computing (STOC 2008), ACM, 2008.",
+    "doi": "10.1145/1374376.1374407",
+    "catalogId": "CL10320",
+    "checkedUtc": "2026-12-23",
+    "note": "Introduces hash-and-sign signatures from lattice trapdoors, signed with a Gaussian sampler whose output is oblivious to the geometry of the secret basis; Falcon instantiates this framework over NTRU lattices, and Panel 4's proof-boundary note refers to its proof."
+  },
+  {
+    "label": "Origin of Fast Fourier Sampling",
+    "citation": "Léo Ducas, Thomas Prest. Fast Fourier Orthogonalization. Proceedings of the ACM International Symposium on Symbolic and Algebraic Computation (ISSAC 2016), ACM, 2016.",
+    "doi": "10.1145/2930889.2930923",
+    "catalogId": "EP2015-1014",
+    "checkedUtc": "2026-12-23",
+    "note": "Brings FFT ideas to the Gram–Schmidt orthogonalization of matrices with circulant blocks, giving a quasi-linear nearest-plane algorithm that adapts to Gaussian samplers; this is the fast Fourier sampling Falcon signs with, which Panels 2 and 7 say this lab does not implement."
+  },
+  {
+    "label": "Key-recovery attack on GGH and NTRUSign signatures",
+    "citation": "Phong Q. Nguyen, Oded Regev. Learning a Parallelepiped: Cryptanalysis of GGH and NTRU Signatures. Advances in Cryptology – EUROCRYPT 2006, Springer, 2006.",
+    "doi": "10.1007/11761679_17",
+    "catalogId": "CL15464",
+    "checkedUtc": "2026-12-23",
+    "note": "Recovers the secret basis from a collection of signatures when each one is made by rounding with that basis, as in GGH and NTRUSign; Panel 7's toy signer uses the same Babai round-off, and this attack is why Falcon samples from a Gaussian instead."
+  },
+  {
+    "label": "Key recovery from Gaussian-sampler leakage over NTRU lattices",
+    "citation": "Pierre-Alain Fouque, Paul Kirchner, Mehdi Tibouchi, Alexandre Wallet, Yang Yu. Key Recovery from Gram–Schmidt Norm Leakage in Hash-and-Sign Signatures over NTRU Lattices. Advances in Cryptology – EUROCRYPT 2020, Springer, 2020.",
+    "doi": "10.1007/978-3-030-45727-3_2",
+    "catalogId": "CL3517",
+    "checkedUtc": "2026-12-23",
+    "note": "Shows that leaked Gram–Schmidt norms of the secret basis are enough to recover the key in hash-and-sign signatures over NTRU lattices, the family Falcon belongs to; read it alongside Panel 5's model of a Gaussian sampler whose timing depends on its samples."
+  },
+  {
+    "label": "Electromagnetic key-recovery attack on Falcon",
+    "citation": "Emre Karabulut, Aydin Aysu. FALCON Down: Breaking FALCON Post-Quantum Signature Scheme through Side-Channel Attacks. Proceedings of the 58th ACM/IEEE Design Automation Conference (DAC 2021), 2021.",
+    "doi": "10.1109/dac18074.2021.9586131",
+    "catalogId": "CL3514",
+    "checkedUtc": "2026-12-23",
+    "note": "Extracts Falcon signing keys from about 10,000 electromagnetic measurements of the reference software on an ARM Cortex-M4 by targeting the floating-point multiplications in its Fast Fourier Transform; the first physical attack of the kind Panel 5's research notes describe, which this lab's timing model does not reproduce."
+  },
+  {
     "label": "ML-DSA comparison standard",
     "citation": "National Institute of Standards and Technology (US). Module-Lattice-Based Digital Signature Standard. FIPS 204, NIST, 2024.",
     "doi": "10.6028/NIST.FIPS.204",

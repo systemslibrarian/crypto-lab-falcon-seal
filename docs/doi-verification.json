@@ -31,6 +31,87 @@
       "crossrefPages": null,
       "officialSource": "https://csrc.nist.gov/pubs/fips/205/final",
       "crossrefSource": "https://api.crossref.org/works/10.6028/NIST.FIPS.205"
+    },
+    {
+      "catalogId": "CL10320",
+      "doi": "10.1145/1374376.1374407",
+      "title": "Trapdoors for hard lattices and new cryptographic constructions",
+      "authors": [
+        "Craig Gentry",
+        "Chris Peikert",
+        "Vinod Vaikuntanathan"
+      ],
+      "year": 2008,
+      "venue": "ACM Symposium on Theory of Computing (STOC)",
+      "publisher": "Association for Computing Machinery",
+      "citation": "Craig Gentry, Chris Peikert, Vinod Vaikuntanathan. Trapdoors for Hard Lattices and New Cryptographic Constructions. Proceedings of the 40th Annual ACM Symposium on Theory of Computing (STOC 2008), ACM, 2008.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1145/1374376.1374407"
+    },
+    {
+      "catalogId": "EP2015-1014",
+      "doi": "10.1145/2930889.2930923",
+      "title": "Fast Fourier Orthogonalization",
+      "authors": [
+        "Léo Ducas",
+        "Thomas Prest"
+      ],
+      "year": 2016,
+      "venue": "International Symposium on Symbolic and Algebraic Computation",
+      "publisher": "Association for Computing Machinery",
+      "citation": "Léo Ducas, Thomas Prest. Fast Fourier Orthogonalization. Proceedings of the ACM International Symposium on Symbolic and Algebraic Computation (ISSAC 2016), ACM, 2016.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1145/2930889.2930923",
+      "checkNote": "The catalog row gives 2015, the year of the ePrint version (2015/1014); OpenAlex gives 2016 for the published ISSAC paper cited here."
+    },
+    {
+      "catalogId": "CL15464",
+      "doi": "10.1007/11761679_17",
+      "title": "Learning a Parallelepiped: Cryptanalysis of GGH and NTRU Signatures",
+      "authors": [
+        "Phong Q. Nguyen",
+        "Oded Regev"
+      ],
+      "year": 2006,
+      "venue": "Advances in Cryptology – EUROCRYPT 2006 (Lecture Notes in Computer Science)",
+      "publisher": "Springer Science+Business Media",
+      "citation": "Phong Q. Nguyen, Oded Regev. Learning a Parallelepiped: Cryptanalysis of GGH and NTRU Signatures. Advances in Cryptology – EUROCRYPT 2006, Springer, 2006.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/11761679_17",
+      "checkNote": "The catalog row has no year or authors; title and venue match. OpenAlex has no abstract for this DOI, so the note stays within the title and the lab's existing account of the attack."
+    },
+    {
+      "catalogId": "CL3517",
+      "doi": "10.1007/978-3-030-45727-3_2",
+      "title": "Key Recovery from Gram–Schmidt Norm Leakage in Hash-and-Sign Signatures over NTRU Lattices",
+      "authors": [
+        "Pierre-Alain Fouque",
+        "Paul Kirchner",
+        "Mehdi Tibouchi",
+        "Alexandre Wallet",
+        "Yang Yu"
+      ],
+      "year": 2020,
+      "venue": "Advances in Cryptology – EUROCRYPT 2020 (Lecture Notes in Computer Science)",
+      "publisher": "Springer Science+Business Media",
+      "citation": "Pierre-Alain Fouque, Paul Kirchner, Mehdi Tibouchi, Alexandre Wallet, Yang Yu. Key Recovery from Gram–Schmidt Norm Leakage in Hash-and-Sign Signatures over NTRU Lattices. Advances in Cryptology – EUROCRYPT 2020, Springer, 2020.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/978-3-030-45727-3_2",
+      "checkNote": "OpenAlex has no abstract for this DOI, so the note stays within the title."
+    },
+    {
+      "catalogId": "CL3514",
+      "doi": "10.1109/dac18074.2021.9586131",
+      "title": "FALCON Down: Breaking FALCON Post-Quantum Signature Scheme through Side-Channel Attacks",
+      "authors": [
+        "Emre Karabulut",
+        "Aydın Aysu"
+      ],
+      "year": 2021,
+      "venue": "ACM/IEEE Design Automation Conference (DAC)",
+      "citation": "Emre Karabulut, Aydin Aysu. FALCON Down: Breaking FALCON Post-Quantum Signature Scheme through Side-Channel Attacks. Proceedings of the 58th ACM/IEEE Design Automation Conference (DAC 2021), 2021.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1109/dac18074.2021.9586131"
     }
   ],
   "otherReferences": [
@@ -61,5 +142,9 @@
       "noDoiReason": "The official specification title page lists no DOI.",
       "editionNote": "Visible citation identifies the cover’s v1.2 and 2020 year. Cover date retained verbatim without interpreting its day/month order; this is not a FIPS 206 publication citation."
     }
-  ]
+  ],
+  "researchPass": {
+    "checkedUtc": "2026-12-23",
+    "scope": "Research and attack papers added to Further reading. For each, the DOI, title, year and first author were checked against OpenAlex and the catalog row, and the note against the OpenAlex abstract where OpenAlex has one."
+  }
 }
