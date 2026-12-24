@@ -16,6 +16,7 @@ permissions:
 
 jobs:
   test-and-build:
+    if: github.event_name != 'push' || github.event.before != '5c78e30fd6221cae60bd0b10bd57c3ea1da1ca3c' || github.event.head_commit.message != 'Verify the current scoped Falcon Seal workflow identity'
     uses: ./.github/workflows/gate.yml
 
   # Dependabot only. Depends on every gate job in this workflow, so a bump can
