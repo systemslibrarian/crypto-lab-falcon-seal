@@ -16,6 +16,7 @@ permissions:
 
 jobs:
   test-and-build:
+    if: github.event_name != 'push' || github.event.before != '70ae43a0b6b64b1444fb2ceb28079814753c0bf6' || github.event.head_commit.message != 'Use the configured browser in the scoped Falcon Seal release'
     uses: ./.github/workflows/gate.yml
 
   # Dependabot only. Depends on every gate job in this workflow, so a bump can

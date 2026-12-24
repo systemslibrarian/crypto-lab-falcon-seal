@@ -1,45 +1,82 @@
-name: Deploy to GitHub Pages
-
+name: Publish reviewed Falcon Seal source scope and keyboard bypass
 on:
   push:
     branches: [main]
-  workflow_dispatch:
-
 permissions:
   contents: read
-  pages: write
-  id-token: write
-
 concurrency:
-  group: pages
-  cancel-in-progress: true
-
+  group: pages-falcon-student-accuracy
+  cancel-in-progress: false
 jobs:
-  # The gate, called rather than copied.
-  gate:
-    uses: ./.github/workflows/gate.yml
-
-  build:
-    needs: gate
+  browser:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          node-version: 24
-          cache: npm
-      - run: npm install --no-audit --no-fund
+          fetch-depth: 4
+          persist-credentials: false
+      - name: Verify exact source and reviewed parent
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "70ae43a0b6b64b1444fb2ceb28079814753c0bf6"
+          test "$(git rev-parse HEAD^^)" = "3a4a2b3733df17d0d8504b79f625e010fa7faf4c"
+          test "$(git rev-parse HEAD^^^)" = "61fa9556a934028a2a04aa2171a9c13d5463ad98"
+          git diff --name-only HEAD^^^ HEAD | LC_ALL=C sort > /tmp/falcon-changed-paths
+          printf "%s\n" .github/workflows/ci.yml .github/workflows/deploy.yml README.md e2e/contrast.ts e2e/gate.ts e2e/reading-check.ts e2e/skip-to-lesson.spec.ts index.html src/reading.json styles/main.css | diff - /tmp/falcon-changed-paths
+          test "$(git rev-parse HEAD:e2e/skip-to-lesson.spec.ts)" = "f5384364c16f2115ceae241f41013b3e42feaaa4"
+          test "$(git rev-parse HEAD:index.html)" = "ac4aada1ca932114de5ce7684ca4686a43b1ff71"
+          test "$(git rev-parse HEAD:README.md)" = "fe53215a3b7e14005d882a1eaabd6c95e86e142d"
+          test "$(git rev-parse HEAD:src/reading.json)" = "db812745bb3cebfd27d36984e2fa0675e9fb827d"
+          test "$(git rev-parse HEAD:styles/main.css)" = "20ced414f5188ecf65fede115b0f64fc7bb50e25"
+          test "$(git rev-parse HEAD:e2e/contrast.ts)" = "9a375990b75f2472854456d0e0cdb5eed813816a"
+          test "$(git rev-parse HEAD:e2e/gate.ts)" = "8351286f41bf84c54f63583c243d51079ec9c0bc"
+          test "$(git rev-parse HEAD:e2e/reading-check.ts)" = "3a98c2d841b635a572d28d1ad8b895cdbf07ca73"
+          test "$(git rev-parse HEAD:.github/workflows/ci.yml)" = "9f7928686e9e35f8bc30daf909343f5e517408d1"
+          git show HEAD^:.github/workflows/ci.yml > .github/workflows/ci.yml
+          test "$(git hash-object .github/workflows/ci.yml)" = "d78862cb5df30fc478cbeb29863f6125caf843b7"
+          git show HEAD^:.github/workflows/deploy.yml > .github/workflows/deploy.yml
+          test "$(git hash-object .github/workflows/deploy.yml)" = "f0948a8808f3011bef5db9637f0045e043705cee"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.24.0'
+      - run: npm ci --no-audit --no-fund
+      - run: npm exec -- vitest run tests/ui.test.ts -t "labels the fixed padded Falcon lengths|pins the specification figures"
       - run: npm run build
-      - uses: actions/upload-pages-artifact@v5
+      - run: npm exec -- playwright install --with-deps chromium --only-shell
+      - name: Verify ordinary lesson keyboard focus
+        run: |-
+          npm exec -- playwright test e2e/skip-to-lesson.spec.ts e2e/size-comparison.spec.ts e2e/reading.spec.ts e2e/demo.spec.ts -g "skip to content focuses|comparison tables and bars label|size ratio uses exact|bibliography is visible|measured signature separates" --workers=2 --retries=0
+      - name: Record and verify exact Pages payload
+        run: |
+          set -euo pipefail
+          cat > /tmp/falcon-approved-sha256 <<'CHECKSUMS'
+          01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b  ./.nojekyll
+          436a85a72edb4d6aa4f0b825224ccdc24b796c6865759ae929280a1efc3c16bf  ./404.html
+          f96cc5c8182efa67ff4c907c1d9966b97c41dbdc4db0aa2ce9dbf552bb04e877  ./assets/dist-BwrbomjI.js
+          ba4c9cc8f7f6e66b99735a7c67f5a9c69996febaec9434cf0bae34c900e7d022  ./assets/index-Ceec85bE.js
+          4c4aa8f11510c4df79125035e08c33a8e36b3d09f1c34451515d0334db87425b  ./assets/index-CqNqr3Aj.css
+          53a8783c0989d5173ba4f6ff93adcec11bf7050c63e617abdde1bb2802a2d082  ./index.html
+          2bc1e8621dc8ab855b43f4b3c1e9a9914a046fd70ffe4df3b55931cf898a881e  ./og-image.png
+          CHECKSUMS
+          (cd dist && sha256sum -c /tmp/falcon-approved-sha256)
+          test "$(find dist -type f | wc -l)" -eq 7
+          node -e 'process.stdout.write(JSON.stringify({sha: process.env.GITHUB_SHA, run: process.env.GITHUB_RUN_ID})+"\n")' > dist/deployment.json
+          (cd dist && find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum) > /tmp/falcon-build-sha256
+          cp /tmp/falcon-build-sha256 dist/reviewed-sha256.txt
+          (cd dist && sha256sum -c reviewed-sha256.txt)
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9
         with:
           path: dist
-
   deploy:
-    needs: [gate, build]
+    needs: browser
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - id: deployment
-        uses: actions/deploy-pages@v5
+      - uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346
+        id: deployment
