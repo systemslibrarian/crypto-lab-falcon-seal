@@ -23,8 +23,8 @@
     "citation": "Léo Ducas, Thomas Prest. Fast Fourier Orthogonalization. Proceedings of the ACM International Symposium on Symbolic and Algebraic Computation (ISSAC 2016), ACM, 2016.",
     "doi": "10.1145/2930889.2930923",
     "catalogId": "EP2015-1014",
-    "checkedUtc": "2026-12-23",
-    "note": "Brings FFT ideas to the Gram–Schmidt orthogonalization of matrices with circulant blocks, giving a quasi-linear nearest-plane algorithm that adapts to Gaussian samplers; these are the algorithms behind the fast Fourier sampling that Panel 6's reference Falcon uses and that, as Panels 2 and 7 say, the lab's own toy signers do not."
+    "checkedUtc": "2026-12-24",
+    "note": "Brings FFT ideas to the Gram–Schmidt orthogonalization of matrices with circulant blocks, giving a quasi-linear nearest-plane algorithm that adapts to Gaussian samplers; these are the algorithms behind the fast Fourier sampling that Panel 6's reference Falcon uses and that, as Panels 2 and 7 say, the lab's own toy signers do not. The analysis uses unit-cost real arithmetic. Floating-point precision, numerical stability, constant-time behavior and resistance to side channels require separate implementation evidence."
   },
   {
     "label": "Key-recovery attack on GGH and NTRUSign signatures",

@@ -57,20 +57,6 @@ body {
   overflow-x: hidden;
 }
 
-.skip-link {
-  position: absolute;
-  left: -9999px;
-  top: 8px;
-  background-color: var(--accent);
-  color: #fff;
-  padding: 10px 14px;
-  z-index: 10;
-}
-
-.skip-link:focus-visible {
-  left: 8px;
-}
-
 /* The content column. <main> (the hero, the strip and the panels) and the end
    of the page after it (Further reading, Related demos, the verse) share it, so
    all of them have the same left and right edges. */
@@ -1130,7 +1116,6 @@ h3 {
 }
 
 /* ═══ Accessibility: WCAG AA contrast overrides (auto-added) ═══ */
-[data-theme="dark"] .skip-link { background-color: #23705a; } /* #fff text: was #4ce1b4 (1.65:1); #23705a = 7.67:1 */
 [data-theme="dark"] .btn { background-color: #23705a; } /* --text (#e9fff1) reads on .btn; #2c8268 = 4.45:1 (fails AA), #23705a = 5.67:1 */
 
 .cl-hero{display:flex;align-items:flex-start;justify-content:space-between;gap:clamp(1rem,4vw,3rem);flex-wrap:wrap;margin:clamp(1rem,3vw,2rem) 0 1.5rem;}

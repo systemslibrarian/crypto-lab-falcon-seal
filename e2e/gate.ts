@@ -411,29 +411,14 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
 
   await scan(page, S('first paint'));
 
-  // ---- the two skip links, which are off-screen until focused --------------
-  // Both are styled on `:focus-visible`/`:focus`, so they are driven with real
-  // Tab presses rather than `.focus()`: `.skip-link` moves only on
-  // `:focus-visible`, which programmatic focus does not reliably match.
+  // Measure the shared header skip link in the state a keyboard user sees.
   await page.keyboard.press('Tab');
   await expect(page.locator('.cl-skip-link')).toBeFocused();
   await scan(page, S('shared header skip link focused'));
-  // The lab's own skip link sits AFTER the shared header in the DOM, so it is
-  // the sixth tab stop, not the second — a keyboard user reaches it only after
-  // tabbing through the whole header it exists to skip. Tab until it is focused
-  // rather than assuming a position, with a bound so a header change that made
-  // it unreachable would fail rather than hang.
-  for (let stops = 0; !(await page.locator('.skip-link').evaluate((e) => e === document.activeElement)); stops++) {
-    expect(stops, 'the lab skip link must be reachable by Tab').toBeLessThan(12);
-    await page.keyboard.press('Tab');
-  }
-  await expect(page.locator('.skip-link')).toBeFocused();
-  expect(
-    await page.locator('.skip-link').evaluate((e) => e.getBoundingClientRect().left),
-    'focus must bring the lab skip link back on screen'
-  ).toBeGreaterThan(-100);
-  await scan(page, S('lab skip link focused'));
-  await page.locator('.skip-link').blur();
+  await expect(page.getByRole('link', { name: /^Skip to (main )?content$/i })).toHaveCount(1);
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('main')).toBeFocused();
+  await page.getByRole('main').blur();
 
   // ---- Panel 1: the lattice playground, both bases and the empty state -----
   await expect(page.locator('input[name="lattice-basis"][value="private"]')).toBeChecked();
