@@ -16,7 +16,6 @@ permissions:
 
 jobs:
   test-and-build:
-    if: github.event_name != 'push' || github.event.before != '61fa9556a934028a2a04aa2171a9c13d5463ad98' || github.event.head_commit.message != 'Clarify the Falcon source boundary and keep one skip link'
     uses: ./.github/workflows/gate.yml
 
   # Dependabot only. Depends on every gate job in this workflow, so a bump can
