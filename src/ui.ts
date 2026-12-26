@@ -662,7 +662,7 @@ ${exhibitStripHtml()}
         <h2 id="p3-title">Panel 3 — Illustrative Signing and Verification</h2>
         <form id="sign-form" class="form" aria-label="Sign and verify form">
           <label for="message-input">Message</label>
-          <textarea id="message-input" rows="5" required aria-label="Message to sign" aria-describedby="message-sharing-note"></textarea>
+          <textarea id="message-input" rows="5" aria-label="Message to sign" aria-describedby="message-sharing-note"></textarea>
           <div class="actions">
             <button id="sign-btn" class="btn" type="submit" aria-label="Sign message with illustrative Falcon flow">Sign</button>
             <button id="verify-btn" class="btn alt" type="button" aria-label="Verify current signature">Verify</button>
@@ -671,7 +671,7 @@ ${exhibitStripHtml()}
             <button id="share-btn" class="btn alt" type="button" aria-label="Copy share link: a shareable link that preloads this message">Copy share link</button>
           </div>
         </form>
-        <p class="small-note" id="message-sharing-note">The message field represents line breaks as LF. Both copy options include the message text. Share only fictional classroom examples.</p>
+        <p class="small-note" id="message-sharing-note">Illustrative Sign needs at least one non-whitespace character. The WebAssembly signer in Panel 6 accepts a zero-byte message. The message field represents line breaks as LF. Both copy options include the message text. Share only fictional classroom examples.</p>
         <p id="copy-info" class="output" role="status" aria-live="polite"></p>
         <p>
           <strong>In real Falcon:</strong> the signer hashes the message with a fresh nonce into a challenge polynomial c whose every coefficient is uniform mod q — HashToPoint, spec v1.2 §3.7 Algorithm 3; it is <em>not</em> sparse, and the weight-40 ±1 c this demo draws is a demo choice — and then uses the trapdoor basis (f, g, F, G) to sample a <em>short</em> pair (s₁, s₂) that satisfies the fixed equation s₁ + s₂·h = c. The challenge dictates what s must satisfy; finding a short solution to it without the trapdoor is the hard lattice problem.
@@ -1195,7 +1195,7 @@ function bindEvents(root: HTMLElement): void {
     }
     const message = msgInput?.value ?? '';
     if (!message.trim()) {
-      setStatus('verify-info', 'Message cannot be empty.', 'bad');
+      setStatus('verify-info', 'Illustrative Sign needs at least one non-whitespace character.', 'bad');
       return;
     }
     signBtn.setAttribute('aria-busy', 'true');

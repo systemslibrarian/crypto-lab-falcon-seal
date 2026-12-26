@@ -110,8 +110,11 @@ test('(e) lesson text outside the research notes matches the reviewed baseline',
   // Check the new wording explicitly. Preserve the existing snapshot for all other text.
   const scopeText = "Quantum computers exist today. Fault tolerance controls errors. Q-Day for signatures would mean a quantum computer could forge signatures under real public keys in a practical time.";
   expect(all).toContain(scopeText);
+  const messageScope = 'Illustrative Sign needs at least one non-whitespace character. The WebAssembly signer in Panel 6 accepts a zero-byte message.';
+  expect(all).toContain(messageScope);
   const priorCopy = (text: string) => text
-    .split(scopeText).join("Quantum computers already exist. Threatening deployed RSA or elliptic-curve signatures would take a much larger, fault-tolerant machine.");
+    .split(scopeText).join("Quantum computers already exist. Threatening deployed RSA or elliptic-curve signatures would take a much larger, fault-tolerant machine.")
+    .replace(messageScope + ' ', '');
   const priorVisible = priorCopy(visible);
   const priorAll = priorCopy(all);
   const snapshot = {

@@ -1,10 +1,10 @@
 {
-  "capturedFrom": "Local production build of the shared-layout commit, measured the way test (e) measures it (default 1280x720 viewport); two browser runs agreed on both hashes and lengths. Against the papers commit 68ece5d, whose page text outside Further reading is that of origin/main 07de3e3, the visible text changed only by the new exhibit strip (01 to 07 with the panel names), the Related demos titles that replace the old footer's repository names, and the verse's em dash. The same measurement of 68ece5d differed from the 2026-12-19 capture only by the padded size labels of 2d0eac8 in the visible text (reversing those four labels reproduced the 2026-12-19 visible hash exactly) and by the paste guide of cfa2822 in the full text, so that capture was already behind main.",
-  "capturedAt": "2026-12-23",
-  "sha256": "8071eaef6a9a5d457bbc824e31f4d4dfa2a7740327d68aeae81acbc1bcd8d113",
-  "length": 29609,
-  "textContentSha256": "e3f95e25b01187a48b1b7fa379d73c4cf920e6ebbac7e3cd91f56b55b43e5192",
-  "textContentLength": 33024,
+  "capturedFrom": "Public Pages 51597949910 at e6709626f886. Both previous hashes reproduce when the duplicate skip link removed by 3a4a2b3733df is restored. The browser check asserts the new empty-message scope separately and compares the rest of the lesson with these hashes.",
+  "capturedAt": "2026-12-26",
+  "sha256": "2f5c403753a52d600d701d3931062faeaa3b008828459ca3a836346ae7bf26a5",
+  "length": 29588,
+  "textContentSha256": "6b1dbda0d715d08889380abf7ba460f33c22d11d3470013995042a74c7720775",
+  "textContentLength": 33003,
   "beforeSharedLayout": {
     "capturedFrom": "Production browser run 50565982925 at 56cb5d03707b. Two browser runs agreed on both hashes and lengths. Reviewed the Q-Day addition to the introduction and intervening edits to the message field, size labels, quiz and classroom strip. Research-note exclusions unchanged.",
     "capturedAt": "2026-12-19",
@@ -54,5 +54,13 @@
     "sha256": "acb7f87afedb890067427cead62cc88fa5e1da01970818d2d6fd985da2a47703",
     "textContentLength": 32817,
     "textContentSha256": "27be35b0698cf54a3b5842ec9130877240a3a347dfe4dd67ecc8c6a0b31945fb"
+  },
+  "beforeSingleSkipLink": {
+    "capturedFrom": "Local production build of the shared-layout commit, measured the way test (e) measures it (default 1280x720 viewport); two browser runs agreed on both hashes and lengths. Against the papers commit 68ece5d, whose page text outside Further reading is that of origin/main 07de3e3, the visible text changed only by the new exhibit strip (01 to 07 with the panel names), the Related demos titles that replace the old footer's repository names, and the verse's em dash. The same measurement of 68ece5d differed from the 2026-12-19 capture only by the padded size labels of 2d0eac8 in the visible text (reversing those four labels reproduced the 2026-12-19 visible hash exactly) and by the paste guide of cfa2822 in the full text, so that capture was already behind main.",
+    "capturedAt": "2026-12-23",
+    "sha256": "8071eaef6a9a5d457bbc824e31f4d4dfa2a7740327d68aeae81acbc1bcd8d113",
+    "length": 29609,
+    "textContentSha256": "e3f95e25b01187a48b1b7fa379d73c4cf920e6ebbac7e3cd91f56b55b43e5192",
+    "textContentLength": 33024
   }
 }
