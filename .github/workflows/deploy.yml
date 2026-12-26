@@ -1,78 +1,45 @@
-name: Publish reviewed Falcon Seal empty-message clarification
+name: Deploy to GitHub Pages
+
 on:
   push:
     branches: [main]
+  workflow_dispatch:
+
 permissions:
   contents: read
+  pages: write
+  id-token: write
+
 concurrency:
-  group: pages-${{ github.ref }}
-  cancel-in-progress: false
+  group: pages
+  cancel-in-progress: true
+
 jobs:
+  # The gate, called rather than copied.
+  gate:
+    uses: ./.github/workflows/gate.yml
+
   build:
+    needs: gate
     runs-on: ubuntu-latest
-    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          fetch-depth: 2
-          persist-credentials: false
-      - name: Validate the reviewed source and keep the standard build checks
-        shell: bash
-        run: |
-          set -euo pipefail
-          test "$(git rev-parse HEAD^)" = "cdc2a45b19d9905f55c6ef6c60461f96c26a4eff"
-          diff -u <(printf '%s\n' .github/workflows/ci.yml .github/workflows/deploy.yml e2e/claims-baseline.json e2e/claims.spec.ts e2e/empty-message-scope.spec.ts src/ui.ts) <(git diff --name-only HEAD^ HEAD | LC_ALL=C sort)
-          sha256sum -c <<'DOCS'
-          7ea39319768cca1fe657046a1ff7d4ee47f3bac515e3d0f90f546e911e87f2a4  .github/workflows/ci.yml
-          19ce15ace0b6e0cfcbab83d31118add7f01ed657aa477d9b5072b176745fc4c4  e2e/claims-baseline.json
-          71b58d0022d8a2c68b9a5a4a25cda1a25c6094382d11d1bcb4b25c13ee507fcb  e2e/claims.spec.ts
-          c07f0fb4a95e9600726487eb0f9799861570489d35263fb200b90af47f569c80  e2e/empty-message-scope.spec.ts
-          62d14acc83ad117ec8ec9d3711a59e255db38aa6d3267de09f3ed553bddb4c18  src/ui.ts
-          DOCS
-          git show HEAD^:.github/workflows/deploy.yml > .github/workflows/deploy.yml
-          git show HEAD^:.github/workflows/ci.yml > .github/workflows/ci.yml
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
-      - run: npm ci
-      - name: Falcon-1024 published sizes and ordinary signing
-        run: npx vitest run tests/real-falcon.test.ts -t "key sizes equal|signature size is PQClean"
+      - run: npm install --no-audit --no-fund
       - run: npm run build
-      - run: npx playwright install chromium
-      - name: Signing input, protected lesson copy and accessibility
-        run: npx playwright test e2e/empty-message-scope.spec.ts e2e/claims.spec.ts e2e/skip-to-lesson.spec.ts -g 'empty|outside the research notes|skip to content' --workers=1
-      - name: Verify the exact distribution
-        shell: bash
-        run: |
-          set -euo pipefail
-          cd dist
-          cat > /tmp/reviewed-falcon-seal-sha256 <<'MANIFEST'
-          01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b  ./.nojekyll
-          436a85a72edb4d6aa4f0b825224ccdc24b796c6865759ae929280a1efc3c16bf  ./404.html
-          502071fb75e0961877fc2ffde52edc9912047815a53f43217eb01c8081624817  ./assets/dist-BRf38FPK.js
-          4c4aa8f11510c4df79125035e08c33a8e36b3d09f1c34451515d0334db87425b  ./assets/index-CqNqr3Aj.css
-          c0426b2bad64c6b8bbce31588155c2e7e117470b12c05229a501cf0a3253227f  ./assets/index-enJwqi2a.js
-          75c5f57087ce9c367d4ed67ebe9aee1d9321e6c04d81da4e2d58b756865127f4  ./index.html
-          2bc1e8621dc8ab855b43f4b3c1e9a9914a046fd70ffe4df3b55931cf898a881e  ./og-image.png
-          MANIFEST
-          diff -u <(awk '{print $2}' /tmp/reviewed-falcon-seal-sha256 | LC_ALL=C sort) <(find . -type f | LC_ALL=C sort)
-          sha256sum -c /tmp/reviewed-falcon-seal-sha256
-          cp /tmp/reviewed-falcon-seal-sha256 artifact-manifest.sha256
-          printf '{"source_sha":"%s","repository":"%s","run":"%s"}\n' "$GITHUB_SHA" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" > deployment.json
-      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
+
   deploy:
-    needs: build
+    needs: [gate, build]
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      pages: write
-      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346
+        uses: actions/deploy-pages@v5
