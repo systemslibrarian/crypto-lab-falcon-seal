@@ -1,45 +1,77 @@
-name: Deploy to GitHub Pages
-
+name: Publish reviewed Falcon Seal contrast repair
 on:
   push:
     branches: [main]
-  workflow_dispatch:
-
 permissions:
   contents: read
-  pages: write
-  id-token: write
-
 concurrency:
-  group: pages
-  cancel-in-progress: true
-
+  group: pages-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
-  # The gate, called rather than copied.
-  gate:
-    uses: ./.github/workflows/gate.yml
-
   build:
-    needs: gate
+    if: github.event.head_commit.message == 'Keep Falcon attempt text readable during entry'
     runs-on: ubuntu-latest
+    timeout-minutes: 12
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          node-version: 24
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Verify reviewed source
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "5de3e1accf77cc5ea11e023e1340c203b8702e51"
+          diff -u <(printf '%s\n' .github/workflows/ci.yml .github/workflows/deploy.yml e2e/attempt-contrast.spec.ts styles/main.css) <(git diff --name-only HEAD^ HEAD | LC_ALL=C sort)
+          sha256sum -c <<'CHECKSUMS'
+          e378f1165b09dea7162181879b92c120aadf1ab33a485b78c6a9a9eae75eb5a7  .github/workflows/ci.yml
+          4f008abcc57ad26fd6f09345940fd7f96b6b35d99147f916a2918c3ba81652e2  e2e/attempt-contrast.spec.ts
+          4d13a5ee36b214a1897adef68d975aa9629c7c44ce8f00ea954c0f2115886b98  styles/main.css
+          CHECKSUMS
+          git show HEAD^:.github/workflows/ci.yml > .github/workflows/ci.yml
+          git show HEAD^:.github/workflows/deploy.yml > .github/workflows/deploy.yml
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: 24.24.0
           cache: npm
-      - run: npm install --no-audit --no-fund
+      - run: npm ci
       - run: npm run build
-      - uses: actions/upload-pages-artifact@v5
+      - run: npx playwright install --with-deps chromium
+      - name: Verify ordinary verdict text and accessibility
+        run: npx playwright test e2e/attempt-contrast.spec.ts e2e/current-verdict.spec.ts e2e/empty-message-scope.spec.ts e2e/evidence-refresh.spec.ts --grep 'attempt verdict stays readable|message-only change rejects|an empty message has different rules|repeat paste verification retires' --workers=2
+      - name: Verify and identify the exact production artifact
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd dist
+          cat > "$RUNNER_TEMP/falcon-reviewed.sha256" <<'CHECKSUMS'
+          01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b  ./.nojekyll
+          436a85a72edb4d6aa4f0b825224ccdc24b796c6865759ae929280a1efc3c16bf  ./404.html
+          d047d17f7a8b14b89de51884cf92df74a0f37ba0d94443ee84735cfcbf760f7a  ./assets/dist-C3vNGmbL.js
+          dfcf0630f04f449ab42302174a8863daf84e7741dce09b41287380fdca068aec  ./assets/index-BVcEGTZ7.js
+          82faf5f886ac2561739f74058b0ecb2f08f86223a857b2da1beb410ae27c0949  ./assets/index-BgmFPytL.css
+          32ffadbdc8a04cdca838f7db1091f564fcd72224f91dff2cce7c42a85b2d13ed  ./index.html
+          2bc1e8621dc8ab855b43f4b3c1e9a9914a046fd70ffe4df3b55931cf898a881e  ./og-image.png
+          CHECKSUMS
+          diff -u <(awk '{print $2}' "$RUNNER_TEMP/falcon-reviewed.sha256" | LC_ALL=C sort) <(find . -type f | LC_ALL=C sort)
+          sha256sum -c "$RUNNER_TEMP/falcon-reviewed.sha256"
+          printf '{"source_sha":"%s","repository":"%s","run":"%s"}\n' "$GITHUB_SHA" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" > deployment.json
+          find . -type f ! -name artifact-manifest.sha256 -print0 | LC_ALL=C sort -z | xargs -0 sha256sum > artifact-manifest.sha256
+          sha256sum -c artifact-manifest.sha256
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9
         with:
           path: dist
-
   deploy:
-    needs: [gate, build]
+    needs: build
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346

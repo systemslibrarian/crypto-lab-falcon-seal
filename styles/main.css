@@ -606,14 +606,12 @@ h3 {
 
 @media (prefers-reduced-motion: no-preference) {
   .attempt-row {
-    opacity: 0;
     transform: translateY(4px);
     animation: attempt-in 280ms ease-out forwards;
   }
 
   @keyframes attempt-in {
     to {
-      opacity: 1;
       transform: translateY(0);
     }
   }
